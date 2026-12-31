@@ -18,8 +18,6 @@
  */
 /*@{*/
 
-#include <rtconfig.h>
-
 .cpu cortex-m33
 .syntax unified
 .thumb
