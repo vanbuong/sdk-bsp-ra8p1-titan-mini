@@ -289,7 +289,7 @@
 /* MEMP_NUM_PBUF: the number of memp struct pbufs. If the application
    sends a lot of data out of ROM (or other static memory), this
    should be set high. */
-#define MEMP_NUM_PBUF               512
+#define MEMP_NUM_PBUF               32 //16
 
 /* the number of struct netconns */
 #ifdef RT_MEMP_NUM_NETCONN
@@ -323,7 +323,7 @@
  * setting in the lwip opts.h
  */
 /* MEMP_NUM_NETBUF: the number of struct netbufs. */
-#define MEMP_NUM_NETBUF             512
+// #define MEMP_NUM_NETBUF             2
 /* MEMP_NUM_NETCONN: the number of struct netconns. */
 // #define MEMP_NUM_NETCONN            4
 
@@ -331,7 +331,7 @@
    for sequential API communication and incoming packets. Used in
    src/api/tcpip.c. */
 // #define MEMP_NUM_TCPIP_MSG_API      16
-#define MEMP_NUM_TCPIP_MSG_INPKT    512
+// #define MEMP_NUM_TCPIP_MSG_INPKT    16
 
 /* ---------- Pbuf options ---------- */
 /* PBUF_POOL_SIZE: the number of buffers in the pbuf pool. */
@@ -415,7 +415,7 @@
 #define TCPIP_THREAD_STACKSIZE      4096
 #endif
 #define TCPIP_THREAD_NAME           "tcpip"
-#define DEFAULT_TCP_RECVMBOX_SIZE   512
+#define DEFAULT_TCP_RECVMBOX_SIZE   10
 
 /* ---------- ARP options ---------- */
 #define LWIP_ARP                    1
@@ -481,7 +481,7 @@
 
 #define LWIP_UDPLITE                0
 #define UDP_TTL                     255
-#define DEFAULT_UDP_RECVMBOX_SIZE   512
+#define DEFAULT_UDP_RECVMBOX_SIZE   1
 
 /* ---------- RAW options ---------- */
 #ifdef RT_LWIP_RAW
@@ -490,7 +490,7 @@
 #define LWIP_RAW                    0
 #endif
 
-#define DEFAULT_RAW_RECVMBOX_SIZE   512
+#define DEFAULT_RAW_RECVMBOX_SIZE   1
 #define DEFAULT_ACCEPTMBOX_SIZE     10
 
 /* ---------- Statistics options ---------- */
@@ -594,8 +594,12 @@
 #define LWIP_NETIF_API                  1
 #endif
 
-/* MEMP_NUM_SYS_TIMEOUT: the number of simulateously active timeouts. */
+/* MEMP_NUM_SYS_TIMEOUT: the number of simultaneously active timeouts. */
+#if RT_USING_LWIP_VER_NUM == 0x20102
+#define MEMP_NUM_SYS_TIMEOUT       (LWIP_TCP + IP_REASSEMBLY + LWIP_ARP + (2*LWIP_DHCP) + LWIP_AUTOIP + LWIP_IGMP + LWIP_DNS + PPP_NUM_TIMEOUTS + (LWIP_IPV6 * (1 + LWIP_IPV6_REASS + LWIP_IPV6_MLD)))
+#else
 #define MEMP_NUM_SYS_TIMEOUT       (LWIP_TCP + IP_REASSEMBLY + LWIP_ARP + (2*LWIP_DHCP) + LWIP_AUTOIP + LWIP_IGMP + LWIP_DNS + PPP_SUPPORT + (LWIP_IPV6 ? (1 + (2*LWIP_IPV6)) : 0))
+#endif
 
 /*
  * LWIP_COMPAT_SOCKETS==1: Enable BSD-style sockets functions names.
@@ -636,7 +640,7 @@
  * If LWIP_SO_RCVBUF is used, this is the default value for recv_bufsize.
  */
 #ifndef RECV_BUFSIZE_DEFAULT
-#define RECV_BUFSIZE_DEFAULT            (512 * 1024)
+#define RECV_BUFSIZE_DEFAULT            8192
 #endif
 
 /**
@@ -653,5 +657,16 @@
 #define LWIP_HOOK_IP4_ROUTE_SRC(src, dest)  lwip_ip4_route_src(dest, src)
 #endif
 #endif /* RT_USING_LWIP_VER_NUM >= 0x20000 */
+
+#ifdef RT_LWIP_ENABLE_USER_HOOKS
+/**
+ * This hook provides flexibility for handling unknown Ethernet protocols.
+ * 
+ * For example, you can define how to handle packets of unknown types, 
+ * such as forwarding them to another interface, discarding them, 
+ * or passing them to an application for further processing.
+ */
+#define LWIP_HOOK_UNKNOWN_ETH_PROTOCOL lwip_hook_unknown_eth_protocol
+#endif /* RT_LWIP_ENABLE_USER_HOOKS */
 
 #endif /* __LWIPOPTS_H__ */
