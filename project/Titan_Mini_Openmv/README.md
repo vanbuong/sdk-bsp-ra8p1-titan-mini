@@ -1,6 +1,6 @@
 # Titan Mini OpenMV
 
-RA8P1 Titan Mini 的 OpenMV 移植工程。运行环境为 RT-Thread 5.1、OpenMV 5.0.1 和 MicroPython，神经网络后端为 TensorFlow Lite Micro + Ethos-U55。
+RA8P1 Titan Mini 的 OpenMV 移植工程。运行环境为 RT-Thread 5.3、OpenMV 5.0.1 和 MicroPython，神经网络后端为 TensorFlow Lite Micro + Ethos-U55。
 
 ## 硬件与功能
 
