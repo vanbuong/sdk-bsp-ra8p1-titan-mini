@@ -2,7 +2,7 @@
 #include <rtdevice.h>
 #include <time.h>
 #ifdef RT_USING_ALARM
-#include <drivers/alarm.h>
+#include <drivers/dev_alarm.h>
 #endif
 #include "rt_example.h"
 

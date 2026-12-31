@@ -9,7 +9,7 @@
 #include <rthw.h>
 #include "ffconf.h"
 #include <fcntl.h>
-#include <drivers/mmcsd_core.h>
+#include <drivers/dev_mmcsd_core.h>
 #include "titan_sdhi.h"
 #include "titan_msc.h"
 

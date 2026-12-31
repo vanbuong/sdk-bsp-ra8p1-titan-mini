@@ -38,11 +38,16 @@ source "$RTT_DIR/components/libc/Kconfig"
 source "$RTT_DIR/components/net/Kconfig"
 source "$RTT_DIR/components/mprotect/Kconfig"
 source "$RTT_DIR/components/utilities/Kconfig"
-source "$RTT_DIR/components/vbus/Kconfig"
+endif
+
+if ARCH_MM_MMU
+source "$RTT_DIR/components/mm/Kconfig"
 endif
 
 if RT_USING_SMART
 source "$RTT_DIR/components/lwp/Kconfig"
-source "$RTT_DIR/components/mm/Kconfig"
 endif
+
+source "$RTT_DIR/components/legacy/Kconfig"
+source "$RTT_DIR/components/rust/Kconfig"
 endmenu

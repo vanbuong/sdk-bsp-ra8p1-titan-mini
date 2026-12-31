@@ -1,7 +1,7 @@
 #ifndef RA8_MPHALPORT_H
 #define RA8_MPHALPORT_H
 #include <rtthread.h>
-#include <drivers/pin.h>
+#include <drivers/dev_pin.h>
 #include <hal_data.h>
 #include "py/mpconfig.h"
 #include "py/obj.h"

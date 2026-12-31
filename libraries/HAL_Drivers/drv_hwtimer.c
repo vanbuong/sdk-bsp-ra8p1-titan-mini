@@ -15,7 +15,7 @@
 #define LOG_TAG             "drv.timer"
 #include <rtdbg.h>
 
-#ifdef RT_USING_HWTIMER
+#ifdef RT_USING_CLOCK_TIME
 
 static struct ra_hwtimer ra_hwtimer_obj[BSP_TIMERS_NUM] =
 {
@@ -58,7 +58,7 @@ const rt_uint32_t PLCKD_FREQ_PRESCALER[PLCKD_PRESCALER_MAX_SELECT] =
 #endif
 };
 
-static void timer_init(struct rt_hwtimer_device *timer, rt_uint32_t state)
+static void timer_init(struct rt_clock_timer_device *timer, rt_uint32_t state)
 {
     RT_ASSERT(timer != RT_NULL);
 
@@ -78,7 +78,7 @@ static void timer_init(struct rt_hwtimer_device *timer, rt_uint32_t state)
     }
 }
 
-static rt_err_t timer_start(rt_hwtimer_t *timer, rt_uint32_t pr, rt_hwtimer_mode_t opmode)
+static rt_err_t timer_start(rt_clock_timer_t *timer, rt_uint32_t pr, rt_clock_timer_mode_t opmode)
 {
     RT_ASSERT(timer != RT_NULL);
     RT_ASSERT(opmode != RT_NULL);
@@ -103,7 +103,7 @@ static rt_err_t timer_start(rt_hwtimer_t *timer, rt_uint32_t pr, rt_hwtimer_mode
     return (err == FSP_SUCCESS) ? RT_EOK : -RT_ERROR;
 }
 
-static void timer_stop(rt_hwtimer_t *timer)
+static void timer_stop(rt_clock_timer_t *timer)
 {
     struct ra_hwtimer *tim = RT_NULL;
 
@@ -117,7 +117,7 @@ static void timer_stop(rt_hwtimer_t *timer)
     R_GPT_CounterSet(tim->g_ctrl, 0);
 }
 
-static rt_uint32_t timer_counter_get(rt_hwtimer_t *timer)
+static rt_uint32_t timer_counter_get(rt_clock_timer_t *timer)
 {
     struct ra_hwtimer *tim = RT_NULL;
 
@@ -132,7 +132,7 @@ static rt_uint32_t timer_counter_get(rt_hwtimer_t *timer)
     return info.period_counts;
 }
 
-static rt_err_t timer_ctrl(rt_hwtimer_t *timer, rt_uint32_t cmd, void *arg)
+static rt_err_t timer_ctrl(rt_clock_timer_t *timer, rt_uint32_t cmd, void *arg)
 {
     rt_err_t result = RT_EOK;
     struct ra_hwtimer *tim = RT_NULL;
@@ -144,7 +144,7 @@ static rt_err_t timer_ctrl(rt_hwtimer_t *timer, rt_uint32_t cmd, void *arg)
 
     switch (cmd)
     {
-    case HWTIMER_CTRL_FREQ_SET:
+    case CLOCK_TIMER_CTRL_FREQ_SET:
     {
         rt_uint8_t index = 0;
         rt_uint32_t freq = *((rt_uint32_t *)arg);
@@ -199,7 +199,7 @@ void timer0_callback(timer_callback_args_t *p_args)
 
     if (TIMER_EVENT_CYCLE_END == p_args->event)
     {
-        rt_device_hwtimer_isr(&ra_hwtimer_obj[BSP_TIMER0_INDEX].tmr_device);
+        rt_clock_timer_isr(&ra_hwtimer_obj[BSP_TIMER0_INDEX].tmr_device);
 
         timer_one_shot_check();
     }
@@ -217,7 +217,7 @@ void timer1_callback(timer_callback_args_t *p_args)
 
     if (TIMER_EVENT_CYCLE_END == p_args->event)
     {
-        rt_device_hwtimer_isr(&ra_hwtimer_obj[BSP_TIMER1_INDEX].tmr_device);
+        rt_clock_timer_isr(&ra_hwtimer_obj[BSP_TIMER1_INDEX].tmr_device);
 
         timer_one_shot_check();
     }
@@ -227,7 +227,7 @@ void timer1_callback(timer_callback_args_t *p_args)
 }
 #endif
 
-static const struct rt_hwtimer_ops _ops =
+static const struct rt_clock_timer_ops _ops =
 {
     .init = timer_init,
     .start = timer_start,
@@ -236,7 +236,7 @@ static const struct rt_hwtimer_ops _ops =
     .control = timer_ctrl,
 };
 
-static const struct rt_hwtimer_info _info = TMR_DEV_INFO_CONFIG;
+static const struct rt_clock_timer_info _info = TMR_DEV_INFO_CONFIG;
 
 static int rt_hw_hwtimer_init(void)
 {
@@ -246,7 +246,7 @@ static int rt_hw_hwtimer_init(void)
     {
         ra_hwtimer_obj[i].tmr_device.info = &_info;
         ra_hwtimer_obj[i].tmr_device.ops  = &_ops;
-        if (rt_device_hwtimer_register(&ra_hwtimer_obj[i].tmr_device, ra_hwtimer_obj[i].name, &ra_hwtimer_obj[i]) == RT_EOK)
+        if (rt_clock_timer_register(&ra_hwtimer_obj[i].tmr_device, ra_hwtimer_obj[i].name, &ra_hwtimer_obj[i]) == RT_EOK)
         {
             LOG_D("%s register success", ra_hwtimer_obj[i].name);
         }
@@ -276,7 +276,7 @@ int hwtimer_sample(void)
     rt_err_t ret = RT_EOK;
     rt_hwtimerval_t timeout_s;
     rt_device_t hw_dev = RT_NULL;
-    rt_hwtimer_mode_t mode;
+    rt_clock_timer_mode_t mode;
 
     rt_uint32_t freq = R_FSP_SystemClockHzGet(FSP_PRIV_CLOCK_PCLKD) >> g_timer1_cfg.source_div;
     rt_kprintf("GPT Timer clock freq is: %d hz\n", freq);
@@ -297,10 +297,10 @@ int hwtimer_sample(void)
 
     rt_device_set_rx_indicate(hw_dev, timeout_cb);
 
-    rt_device_control(hw_dev, HWTIMER_CTRL_FREQ_SET, &freq);
+    rt_device_control(hw_dev, CLOCK_TIMER_CTRL_FREQ_SET, &freq);
 
-    mode = HWTIMER_MODE_PERIOD;
-    ret = rt_device_control(hw_dev, HWTIMER_CTRL_MODE_SET, &mode);
+    mode = CLOCK_TIMER_MODE_PERIOD;
+    ret = rt_device_control(hw_dev, CLOCK_TIMER_CTRL_MODE_SET, &mode);
     if (ret != RT_EOK)
     {
         rt_kprintf("set mode failed! ret is :%d\n", ret);
@@ -325,4 +325,4 @@ int hwtimer_sample(void)
 MSH_CMD_EXPORT(hwtimer_sample, hwtimer sample);
 #endif
 
-#endif /* RT_USING_HWTIMER */
+#endif /* RT_USING_CLOCK_TIME */

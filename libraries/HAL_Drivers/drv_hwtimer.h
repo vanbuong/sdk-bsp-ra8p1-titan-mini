@@ -12,7 +12,7 @@
 #define __TMR_CONFIG_H__
 
 #include <rtthread.h>
-#include <drivers/hwtimer.h>
+#include <drivers/clock_time.h>
 #include <drv_config.h>
 #include <hal_data.h>
 
@@ -23,7 +23,7 @@ extern "C"
 
 struct ra_hwtimer
 {
-    rt_hwtimer_t                    tmr_device;
+    rt_clock_timer_t                    tmr_device;
     gpt_instance_ctrl_t             *g_ctrl;
     timer_instance_t const *const   g_timer;
     timer_cfg_t const *const        g_cfg;

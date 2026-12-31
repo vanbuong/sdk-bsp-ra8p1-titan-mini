@@ -27,7 +27,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
-#include <drivers/pin.h>
+#include <drivers/dev_pin.h>
 #include "py/runtime.h"
 #include "py/gc.h"
 #include "py/mphal.h"

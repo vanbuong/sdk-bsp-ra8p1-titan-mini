@@ -48,7 +48,7 @@ replacements = {
     'dfs_fs.c': openmv / 'platform/port/dfs_fs_titan.c',
     'dfs_posix.c': openmv / 'platform/port/dfs_posix_titan.c',
     'dfs_elm.c': openmv / 'platform/port/dfs_elm_titan.c',
-    'mmcsd_core.c': openmv / 'platform/port/titan_mmcsd_core.c',
+    'dev_mmcsd_core.c': openmv / 'platform/port/titan_mmcsd_core.c',
 }
 variants = {}
 def local_sources(nodes):

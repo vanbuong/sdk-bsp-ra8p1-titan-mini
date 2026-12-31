@@ -124,7 +124,7 @@ def isolate_sources(nodes, projects):
     directories = {}
     overrides = dict(SOURCE_OVERRIDES)
     if backend_selected() == "sd":
-        overrides["/sdio/mmcsd_core.c"] = "platform/port/titan_mmcsd_core.c"
+        overrides["/sdio/dev_mmcsd_core.c"] = "platform/port/titan_mmcsd_core.c"
 
     def isolate(items):
         result = []

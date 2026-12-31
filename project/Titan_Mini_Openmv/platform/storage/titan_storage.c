@@ -7,7 +7,7 @@
 #include <dfs_file.h>
 #include "titan_storage.h"
 #if defined(BSP_OPENMV_STORAGE_SD)
-#include <drivers/mmcsd_core.h>
+#include <drivers/dev_mmcsd_core.h>
 #include "titan_sdhi.h"
 #define STORAGE_DEVICE "sd"
 const char titan_storage_backend_name[] = "sd";

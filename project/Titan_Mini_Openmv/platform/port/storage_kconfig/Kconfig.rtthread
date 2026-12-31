@@ -2,4 +2,4 @@
 source "$RTT_DIR/src/Kconfig"
 source "$RTT_DIR/libcpu/Kconfig"
 source "$BSP_DIR/platform/port/storage_kconfig/Kconfig.components"
-source "$RTT_DIR/examples/utest/testcases/Kconfig"
+source "$RTT_DIR/components/utilities/utest/Kconfig"
