@@ -280,7 +280,7 @@ def configure_cproject(root, settings):
 
 
 def export_project(root, env, projects, config, reset=False, project_name=None):
-    import eclipse
+    from targets import eclipse
     root = Path(root).resolve()
     project_name = resolve_project_name(root, project_name)
     settings = build_settings(root, env, projects, config)
