@@ -26,6 +26,8 @@ OPTION_SETTING_OFS0_START = 0x02c9f040;
 OPTION_SETTING_OFS0_LENGTH = 0x00000004;
 OPTION_SETTING_OFS2_START = 0x02c9f044;
 OPTION_SETTING_OFS2_LENGTH = 0x00000004;
+OPTION_SETTING_DCIRD_START = 0x02c9f04c;
+OPTION_SETTING_DCIRD_LENGTH = 0x00000004;
 OPTION_SETTING_SAS_START = 0x02c9f074;
 OPTION_SETTING_SAS_LENGTH = 0x00000004;
 OPTION_SETTING_OFS1_START = 0x12c9f4c0;
@@ -68,6 +70,7 @@ MEMORY
     OSPI1_CS1 (rx) : ORIGIN = OSPI1_CS1_START, LENGTH = OSPI1_CS1_LENGTH
     OPTION_SETTING_OFS0 (r) : ORIGIN = OPTION_SETTING_OFS0_START, LENGTH = OPTION_SETTING_OFS0_LENGTH
     OPTION_SETTING_OFS2 (r) : ORIGIN = OPTION_SETTING_OFS2_START, LENGTH = OPTION_SETTING_OFS2_LENGTH
+    OPTION_SETTING_DCIRD (r) : ORIGIN = OPTION_SETTING_DCIRD_START, LENGTH = OPTION_SETTING_DCIRD_LENGTH
     OPTION_SETTING_SAS (r) : ORIGIN = OPTION_SETTING_SAS_START, LENGTH = OPTION_SETTING_SAS_LENGTH
     OPTION_SETTING_OFS1 (r) : ORIGIN = OPTION_SETTING_OFS1_START, LENGTH = OPTION_SETTING_OFS1_LENGTH
     OPTION_SETTING_OFS1_SEC (r) : ORIGIN = OPTION_SETTING_OFS1_SEC_START, LENGTH = OPTION_SETTING_OFS1_SEC_LENGTH
@@ -747,6 +750,7 @@ SECTIONS
     {
         __ram_zero_nocache$$Base = .;
         /* section.ram.zero_nocache */
+        *(.bss.*_fsp_nocache)
         *(.ram_nocache)
         *(.fsp_dtc_vector_table)
         *(.bss.fsp_dtc_vector_table)
@@ -936,6 +940,23 @@ SECTIONS
         __ddsc_OPTION_SETTING_OFS2_END = .;
 
     }> OPTION_SETTING_OFS2
+
+    /***** OPTION_SETTING_DCIRD memory section allocations ******/
+    .option_setting_dcird.startof (READONLY) :
+    {
+        __ddsc_OPTION_SETTING_DCIRD_START = .;
+    }> OPTION_SETTING_DCIRD
+    /* Device Configuration Information Register for Debug */
+    __option_setting_dcird_reg$$ (READONLY) :
+    {
+        __option_setting_dcird_reg$$Base = .;
+        KEEP(*(.option_setting_dcird))
+        __option_setting_dcird_reg$$Limit = .;
+    }> OPTION_SETTING_DCIRD
+    .option_setting_dcird.endof (READONLY) :
+    {
+        __ddsc_OPTION_SETTING_DCIRD_END = .;
+    }> OPTION_SETTING_DCIRD
 
     /***** OPTION_SETTING_SAS memory section allocations ******/
     .option_setting_sas.startof (READONLY) :

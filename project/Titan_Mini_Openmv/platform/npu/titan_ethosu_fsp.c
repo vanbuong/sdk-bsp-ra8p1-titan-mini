@@ -2,6 +2,9 @@
 #include <rtthread.h>
 /* This BSP selects BSP_CFG_RTOS=0: FSP_CONTEXT_SAVE/RESTORE are empty.
  * Keep the FSP device clock/IRQ body; platform owns RT nesting and cache. */
+/* Declare the pinned driver's API first, so that the renames below only affect
+ * FSP's definitions, whose signatures follow FSP's newer core driver. */
+#include <ethosu_driver.h>
 #define ethosu_flush_dcache titan_fsp_unused_flush_dcache
 #define ethosu_invalidate_dcache titan_fsp_unused_invalidate_dcache
 #define rm_ethosu_isr titan_fsp_ethosu_isr

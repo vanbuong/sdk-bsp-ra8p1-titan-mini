@@ -10,6 +10,7 @@
 #define _POSIX_C_SOURCE 1
 #define _RA_CORE CPU1
 #define _RA_ORDINAL 2
+#define _RA_PRIMARY_CORE CPU0
 #define _RENESAS_RA_
 #define __RTTHREAD__
 

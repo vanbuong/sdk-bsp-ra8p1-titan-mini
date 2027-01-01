@@ -61,10 +61,10 @@ static uint8_t *g_ether0_pp_ether_buffers_cache_safe[ETH_TOTAL_BUFFER_COUNT];
 
 static rmac_buffer_node_t g_ether0_buffer_node_list_cache_safe[ETH_TOTAL_BUFFER_COUNT] BSP_ALIGN_VARIABLE(32) BSP_PLACE_IN_SECTION(".ram_nocache");
 static layer3_switch_ts_reception_process_descriptor_t g_ether0_ts_descriptor_array0_cache_safe[8] BSP_ALIGN_VARIABLE(32) BSP_PLACE_IN_SECTION(".ram_nocache");
-static layer3_switch_descriptor_t g_ether0_tx_descriptor_array0_cache_safe[ETH_TX_QUEUE_DESC_ARRAY_LENGTH] BSP_ALIGN_VARIABLE(32) BSP_PLACE_IN_SECTION(".ram_nocache");
-static layer3_switch_descriptor_t g_ether0_tx_descriptor_array1_cache_safe[ETH_TX_QUEUE_DESC_ARRAY_LENGTH] BSP_ALIGN_VARIABLE(32) BSP_PLACE_IN_SECTION(".ram_nocache");
-static layer3_switch_descriptor_t g_ether0_rx_descriptor_array0_cache_safe[ETH_RX_QUEUE_DESC_ARRAY_LENGTH] BSP_ALIGN_VARIABLE(32) BSP_PLACE_IN_SECTION(".ram_nocache");
-static layer3_switch_descriptor_t g_ether0_rx_descriptor_array1_cache_safe[ETH_RX_QUEUE_DESC_ARRAY_LENGTH] BSP_ALIGN_VARIABLE(32) BSP_PLACE_IN_SECTION(".ram_nocache");
+static layer3_switch_tx_descriptor_t g_ether0_tx_descriptor_array0_cache_safe[ETH_TX_QUEUE_DESC_ARRAY_LENGTH] BSP_ALIGN_VARIABLE(32) BSP_PLACE_IN_SECTION(".ram_nocache");
+static layer3_switch_tx_descriptor_t g_ether0_tx_descriptor_array1_cache_safe[ETH_TX_QUEUE_DESC_ARRAY_LENGTH] BSP_ALIGN_VARIABLE(32) BSP_PLACE_IN_SECTION(".ram_nocache");
+static layer3_switch_rx_descriptor_t g_ether0_rx_descriptor_array0_cache_safe[ETH_RX_QUEUE_DESC_ARRAY_LENGTH] BSP_ALIGN_VARIABLE(32) BSP_PLACE_IN_SECTION(".ram_nocache");
+static layer3_switch_rx_descriptor_t g_ether0_rx_descriptor_array1_cache_safe[ETH_RX_QUEUE_DESC_ARRAY_LENGTH] BSP_ALIGN_VARIABLE(32) BSP_PLACE_IN_SECTION(".ram_nocache");
 static uint8_t g_ether0_ether_buffers_cache_safe[ETH_TOTAL_BUFFER_COUNT][1536] BSP_ALIGN_VARIABLE(32) BSP_PLACE_IN_SECTION(".ram_nocache");
 static uint8_t g_eth_tx_buffers[ETH_TX_POOL_COUNT][ETH_TX_DMA_BUF_SIZE] BSP_ALIGN_VARIABLE(32) BSP_PLACE_IN_SECTION(".ram_nocache");
 

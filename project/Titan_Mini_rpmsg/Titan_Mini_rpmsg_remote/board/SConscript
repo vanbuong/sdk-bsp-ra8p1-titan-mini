@@ -7,7 +7,7 @@ list = os.listdir(cwd)
 CPPPATH = [cwd]
 src = Glob('*.c')
 
-CPPDEFINES = ['_RENESAS_RA_', '_RA_CORE=CPU1', '_RA_ORDINAL=2']
+CPPDEFINES = ['_RENESAS_RA_', '_RA_CORE=CPU1', '_RA_PRIMARY_CORE=CPU0', '_RA_ORDINAL=2']
 
 objs = DefineGroup('Drivers', src, depend = [''], CPPPATH = CPPPATH, CPPDEFINES = CPPDEFINES)
 

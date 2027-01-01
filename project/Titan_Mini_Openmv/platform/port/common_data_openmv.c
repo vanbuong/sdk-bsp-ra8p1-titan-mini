@@ -77,7 +77,7 @@ rm_ethosu_extended_cfg_t g_rm_ethosu0_ext_cfg =
         mipi_phy_ctrl_t g_cam_mipi_phy_ctrl;
         const mipi_phy_cfg_t g_cam_mipi_phy_cfg =
         {
-            .pll_settings = /* Calculated MIPI PHY PLL frequency: 1000000000 Hz (error 0.00%) = (24000000 Hz / 3) * 125.00 / 1 */{.div      = 3 - 1,.pll_div  = 0, .mul_int  = 125 - 1,.mul_frac = 0 /* Value: 0 */},
+            .pll_settings = /* Actual MIPI PHY PLL frequency: 1000000000 Hz (error 0.00%) = (24000000 Hz / 3) * 125.00 / 1 */{.div      = 3 - 1,.pll_div  = 0, .mul_int  = 125 - 1,.mul_frac = 0 /* Value: 0 */},
             .lp_divisor   = 5 - 1,
             .p_timing     = &g_cam_mipi_phy_timing,
             .dsi_mode     = (0),
@@ -113,7 +113,7 @@ mipi_csi_instance_ctrl_t g_cam_mipi_csi_ctrl;
             #if defined(VECTOR_NUMBER_MIPICSI_RX)
             .interrupt_cfg.receive_cfg.irq                          = VECTOR_NUMBER_MIPICSI_RX,
             #else
-            .interrupt_cfg.receive_cfg.irq                          = FSP_INVALID_VECTOR
+            .interrupt_cfg.receive_cfg.irq                          = FSP_INVALID_VECTOR,
             #endif
 
             .interrupt_cfg.data_lane_cfg.ipl                        = (12),
@@ -887,7 +887,7 @@ layer3_switch_cbs_cfg_t p_cbs_cfg_list_port1 =
 layer3_switch_port_cfg_t g_layer3_switch0_port0_cfg =
 {
     .p_cbs_cfg = &p_cbs_cfg_list_port0,
-    .forwarding_to_cpu_enable = true,
+    .forwarding_to_cpu_enable = ((LAYER3_SWITCH_PORT_BITMASK_PORT2 |  0U) & (1 << BSP_FEATURE_ESWM_GWCA_PORT)),
     .p_mac_address = g_layer3_switch0_mac_address_port0,
     .p_callback = NULL,
     .p_callback_memory = NULL,
@@ -896,11 +896,38 @@ layer3_switch_port_cfg_t g_layer3_switch0_port0_cfg =
 layer3_switch_port_cfg_t g_layer3_switch0_port1_cfg =
 {
     .p_cbs_cfg = &p_cbs_cfg_list_port1,
-    .forwarding_to_cpu_enable = true,
+    .forwarding_to_cpu_enable = ((LAYER3_SWITCH_PORT_BITMASK_PORT2 |  0U) & (1 << BSP_FEATURE_ESWM_GWCA_PORT)),
     .p_mac_address = g_layer3_switch0_mac_address_port1,
     .p_callback = NULL,
     .p_callback_memory = NULL,
     .p_context = NULL,
+};
+
+layer3_switch_ts_reception_process_descriptor_t   g_layer3_switch0_ts_descriptor_array0[8];
+layer3_switch_ts_reception_process_descriptor_t   g_layer3_switch0_ts_descriptor_array1[8];
+
+layer3_switch_descriptor_queue_cfg_t    g_layer3_switch0_ts_descriptor_array0_cfg =
+{
+  .descriptor_format     = LAYER3_SWITCH_DISCRIPTOR_FORMTAT_TX_TIMESTAMP,
+  .type                  = LAYER3_SWITCH_QUEUE_TYPE_TX,
+  .write_back_mode       = LAYER3_SWITCH_WRITE_BACK_MODE_FULL,
+  .p_descriptor_array    = NULL,
+  .p_ts_descriptor_array = g_layer3_switch0_ts_descriptor_array0,
+  .rx_timestamp_storage  = LAYER3_SWITCH_RX_TIMESTAMP_STORAGE_DISABLE,
+  .array_length          = 8,
+  .ports                 = 0,
+};
+
+layer3_switch_descriptor_queue_cfg_t    g_layer3_switch0_ts_descriptor_array1_cfg =
+{
+  .descriptor_format     = LAYER3_SWITCH_DISCRIPTOR_FORMTAT_TX_TIMESTAMP,
+  .type                  = LAYER3_SWITCH_QUEUE_TYPE_TX,
+  .write_back_mode       = LAYER3_SWITCH_WRITE_BACK_MODE_FULL,
+  .p_descriptor_array    = NULL,
+  .p_ts_descriptor_array = g_layer3_switch0_ts_descriptor_array1,
+  .rx_timestamp_storage  = LAYER3_SWITCH_RX_TIMESTAMP_STORAGE_DISABLE,
+  .array_length          = 8,
+  .ports                 = 0,
 };
 
 const layer3_switch_extended_cfg_t g_layer3_switch0_extended_cfg =
@@ -917,7 +944,7 @@ const layer3_switch_extended_cfg_t g_layer3_switch0_extended_cfg =
         NULL,
 #endif
     },
-    .fowarding_target_port_masks =
+    .forwarding_target_port_masks =
     {
         (LAYER3_SWITCH_PORT_BITMASK_PORT2 |  0U),
         (LAYER3_SWITCH_PORT_BITMASK_PORT2 |  0U),
@@ -976,6 +1003,9 @@ const layer3_switch_extended_cfg_t g_layer3_switch0_extended_cfg =
 #else
         NULL,
 #endif
+
+    .p_ts_descriptor_arrays = {&g_layer3_switch0_ts_descriptor_array0_cfg, &g_layer3_switch0_ts_descriptor_array1_cfg},
+
     .gptp_timer_numbers = {0, 1},
 };
 #undef RA_NOT_DEFINED

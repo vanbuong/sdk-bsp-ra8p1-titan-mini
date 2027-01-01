@@ -11,7 +11,7 @@ void bsp_clock_init(void)
     titan_fsp_clock_init();
 
 #if BSP_CFG_SDRAM_ENABLED && BSP_CFG_EBCLKA_SEL
-    /* FSP 6.4 only sets BCKCR when the EBCLK pin is enabled. SDCLK uses
+    /* FSP (6.4 and 6.7) only sets BCKCR when the EBCLK pin is enabled. SDCLK uses
      * that same selector even with EBCLK disabled. Follow RA8P1 HW manual
      * 9.2.64: stop outputs and update BCKCR while BCKACKSRDY is set.
      * C runtime is not initialized yet, so use registers rather than the
