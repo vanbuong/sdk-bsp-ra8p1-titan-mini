@@ -7,6 +7,7 @@
 
             #define RMAC_CFG_PARAM_CHECKING_ENABLE (BSP_CFG_PARAM_CHECKING_ENABLE)
             #define RMAC_CFG_READ_BUFFER_SIZE_CHECK ((0))
+            #define RMAC_CFG_TAS_BASED_FRAME_TRANSMISSION ((0))
 
             #ifdef __cplusplus
             }

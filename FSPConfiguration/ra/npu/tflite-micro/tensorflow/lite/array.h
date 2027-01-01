@@ -82,7 +82,7 @@ template <>
 inline FloatArrayUniquePtr BuildTfLiteArray<float>(const int size) {
   return FloatArrayUniquePtr(TfLiteFloatArrayCreate(size));
 }
-#endif
+#endif  // TF_LITE_STATIC_MEMORY
 
 // Allocates a TFLiteArray of given size and initializes it with the given
 // values.

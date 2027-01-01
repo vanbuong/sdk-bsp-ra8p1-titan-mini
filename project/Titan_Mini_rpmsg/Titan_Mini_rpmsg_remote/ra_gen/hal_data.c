@@ -26,7 +26,8 @@ ipc_instance_ctrl_t g_ipc1_ctrl;
                 .p_ctrl = &g_ipc1_ctrl,
                 .p_cfg = &g_ipc1_cfg,
                 .p_api = &g_ipc_on_ipc
-            };ipc_instance_ctrl_t g_ipc0_ctrl;
+            };
+ipc_instance_ctrl_t g_ipc0_ctrl;
 
             /** IPC configuration */
             const ipc_cfg_t g_ipc0_cfg =
@@ -57,7 +58,7 @@ sci_b_uart_instance_ctrl_t     g_uart2_ctrl;
 
             sci_b_baud_setting_t               g_uart2_baud_setting =
             {
-                /* M85 owns SCICLK PLL1R/4 = 100 MHz. */ .baudrate_bits_b.abcse = 0, .baudrate_bits_b.abcs = 0, .baudrate_bits_b.bgdm = 1, .baudrate_bits_b.cks = 0, .baudrate_bits_b.brr = 53, .baudrate_bits_b.mddr = (uint8_t) 256, .baudrate_bits_b.brme = false
+                /* Actual baud rate: 115741 bps. Error: 0.469%. */ .baudrate_bits_b.abcse = 0, .baudrate_bits_b.abcs = 0, .baudrate_bits_b.bgdm = 1, .baudrate_bits_b.cks = 0, .baudrate_bits_b.brr = 53, .baudrate_bits_b.mddr = (uint8_t) 256, .baudrate_bits_b.brme = false
             };
 
             /** UART extended configuration for UARTonSCI HAL driver */

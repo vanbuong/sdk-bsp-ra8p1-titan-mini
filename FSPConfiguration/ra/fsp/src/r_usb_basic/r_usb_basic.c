@@ -396,6 +396,14 @@ fsp_err_t R_USB_Callback (usb_callback_t * p_callback)
  * @note Do not call this API in the following function.
  * @note (1). Interrupt function.
  * @note (2). Callback function ( for RTOS ).
+ * @return See @ref RENESAS_ERROR_CODES or functions called by this function for other possible return codes.
+ *         This function calls:
+ *             * r_usb_pmsc_media_initialize
+ *             * @ref rm_block_media_api_t::infoGet
+ *             * @ref rm_block_media_api_t::mediaInit
+ *             * @ref rm_block_media_api_t::open
+ *             * @ref rm_block_media_api_t::statusGet
+ *             * usb_peri_usbx_pmsc_media_initialize
  ******************************************************************************/
 fsp_err_t R_USB_Open (usb_ctrl_t * const p_api_ctrl, usb_cfg_t const * const p_cfg)
 {
@@ -462,6 +470,7 @@ fsp_err_t R_USB_Open (usb_ctrl_t * const p_api_ctrl, usb_cfg_t const * const p_c
         case USB_CLASS_INTERNAL_PVND:
         case USB_CLASS_INTERNAL_PMSC:
         case USB_CLASS_INTERNAL_PAUD:
+        case USB_CLASS_INTERNAL_PUVC:
         case USB_CLASS_INTERNAL_PPRN:
         case USB_CLASS_INTERNAL_DFU:
         {
@@ -665,7 +674,9 @@ fsp_err_t R_USB_Open (usb_ctrl_t * const p_api_ctrl, usb_cfg_t const * const p_c
   #endif                               /* !defined(USB_CFG_OTG_USE) */
 
   #if defined(USB_CFG_HCDC_USE)
+   #if (USB_CFG_MULTI_HOST_HUB == USB_CFG_DISABLE)
             if (USB_CLASS_HCDC == p_cfg->type)
+   #endif                              /* (USB_CFG_MULTI_HOST_HUB == USB_CFG_DISABLE) */
             {
                 ux_host_stack_class_register(_ux_system_host_class_cdc_acm_name, ux_host_class_cdc_acm_entry);
                 if (USB_SPEED_HS == p_cfg->usb_speed)
@@ -693,7 +704,9 @@ fsp_err_t R_USB_Open (usb_ctrl_t * const p_api_ctrl, usb_cfg_t const * const p_c
             }
   #endif                               /* defined(USB_CFG_HCDC_USE) */
   #if defined(USB_CFG_HMSC_USE)
+   #if (USB_CFG_MULTI_HOST_HUB == USB_CFG_DISABLE)
             if (USB_CLASS_HMSC == p_cfg->type)
+   #endif                              /* (USB_CFG_MULTI_HOST_HUB == USB_CFG_DISABLE) */
             {
                 ux_host_stack_class_register(_ux_system_host_class_storage_name, ux_host_class_storage_entry);
                 if (USB_SPEED_HS == p_cfg->usb_speed)
@@ -964,6 +977,10 @@ fsp_err_t R_USB_Open (usb_ctrl_t * const p_api_ctrl, usb_cfg_t const * const p_c
             g_usb_open_class[p_ctrl->module_number] |= (1 << USB_CLASS_INTERNAL_PPRN);
 #endif                                 /* defined(USB_CFG_PPRN_USE) */
 
+#if defined(USB_CFG_PUVC_USE)
+            g_usb_open_class[p_ctrl->module_number] |= (1 << USB_CLASS_INTERNAL_PUVC);
+#endif                                 /* defined(USB_CFG_PUVC_USE) */
+
 #if defined(USB_CFG_DFU_USE)
             g_usb_open_class[p_ctrl->module_number] |= (1 << USB_CLASS_INTERNAL_DFU);
 #endif                                 /* defined(USB_CFG_PPRN_USE) */
@@ -1015,6 +1032,11 @@ fsp_err_t R_USB_Open (usb_ctrl_t * const p_api_ctrl, usb_cfg_t const * const p_c
  * @note Do not call this API in the following function.
  * @note (1). Interrupt function.
  * @note (2). Callback function ( for RTOS ).
+ * @return See @ref RENESAS_ERROR_CODES or functions called by this function for other possible return codes.
+ *         This function calls:
+ *             * r_usb_pmsc_media_close
+ *             * @ref rm_block_media_api_t::close
+ *             * usb_peri_usbx_media_close
  ******************************************************************************/
 fsp_err_t R_USB_Close (usb_ctrl_t * const p_api_ctrl)
 {
@@ -3710,7 +3732,6 @@ fsp_err_t R_USB_PeriControlDataSet (usb_ctrl_t * const p_api_ctrl, uint8_t * p_b
  * @retval FSP_SUCCESS              Successful completion.
  * @retval FSP_ERR_USB_FAILED       The function could not be completed successfully.
  * @retval FSP_ERR_ASSERTION        Parameter is NULL error.
- * @retval FSP_ERR_USB_PARAMETER    Parameter error.
  * @note Do not call this API in the following function.
  * @note (1). Interrupt function.
  * @note (2). Callback function ( for RTOS ).

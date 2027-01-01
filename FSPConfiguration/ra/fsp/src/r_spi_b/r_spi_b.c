@@ -196,6 +196,10 @@ fsp_err_t R_SPI_B_Open (spi_ctrl_t * p_api_ctrl, spi_cfg_t const * const p_cfg)
  * @retval  FSP_ERR_ASSERTION             NULL pointer to control or destination parameters or transfer length is zero.
  * @retval  FSP_ERR_NOT_OPEN              The channel has not been opened. Open channel first.
  * @retval  FSP_ERR_IN_USE                A transfer is already in progress.
+ * @return See @ref RENESAS_ERROR_CODES or functions called by this function for other possible return codes.
+ *         This function calls:
+ *             * @ref transfer_api_t::infoGet
+ *             * @ref transfer_api_t::reconfigure
  **********************************************************************************************************************/
 fsp_err_t R_SPI_B_Read (spi_ctrl_t * const    p_api_ctrl,
                         void                * p_dest,
@@ -217,6 +221,10 @@ fsp_err_t R_SPI_B_Read (spi_ctrl_t * const    p_api_ctrl,
  * @retval  FSP_ERR_ASSERTION               NULL pointer to control or source parameters or transfer length is zero.
  * @retval  FSP_ERR_NOT_OPEN                The channel has not been opened. Open the channel first.
  * @retval  FSP_ERR_IN_USE                  A transfer is already in progress.
+ * @return See @ref RENESAS_ERROR_CODES or functions called by this function for other possible return codes.
+ *         This function calls:
+ *             * @ref transfer_api_t::infoGet
+ *             * @ref transfer_api_t::reconfigure
  **********************************************************************************************************************/
 fsp_err_t R_SPI_B_Write (spi_ctrl_t * const    p_api_ctrl,
                          void const          * p_src,
@@ -238,6 +246,10 @@ fsp_err_t R_SPI_B_Write (spi_ctrl_t * const    p_api_ctrl,
  *                                        transfer length is zero.
  * @retval  FSP_ERR_NOT_OPEN              The channel has not been opened. Open the channel first.
  * @retval  FSP_ERR_IN_USE                A transfer is already in progress.
+ * @return See @ref RENESAS_ERROR_CODES or functions called by this function for other possible return codes.
+ *         This function calls:
+ *             * @ref transfer_api_t::infoGet
+ *             * @ref transfer_api_t::reconfigure
  *********************************************************************************************************************/
 fsp_err_t R_SPI_B_WriteRead (spi_ctrl_t * const    p_api_ctrl,
                              void const          * p_src,
@@ -531,14 +543,6 @@ static void r_spi_b_hw_config (spi_b_instance_ctrl_t * p_ctrl)
     uint32_t spcmd0 = 0;
     uint32_t spdcr  = 0;
 
-#if SPI_B_TRANSMIT_FROM_RXI_ISR
-    if (p_ctrl->p_cfg->p_transfer_tx)
-#endif
-    {
-        /* Transmit Buffer Empty IRQ must be enabled for DTC even if TRANSMIT_FROM_RXI is enabled. */
-        spcr |= R_SPI_B0_SPCR_SPTIE_Msk;
-    }
-
     /* Enable Error interrupt. */
     spcr |= R_SPI_B0_SPCR_SPEIE_Msk;
 
@@ -755,6 +759,12 @@ static void r_spi_b_start_transfer (spi_b_instance_ctrl_t * p_ctrl)
         /* Must call transmit to kick off transfer when transmitting from rxi ISR. */
         r_spi_b_transmit(p_ctrl);      ///< First data immediately copied into the SPI shift register.
 
+ #if BSP_CFG_DCACHE_ENABLED
+
+        /* External wait to avoid early return. */
+        FSP_HARDWARE_REGISTER_WAIT(p_ctrl->p_regs->SPSR_b.SPTEF, 1U);
+ #endif
+
         /* Second transmit significantly improves slave mode performance. */
         r_spi_b_transmit(p_ctrl);      ///< Second data copied into the SPI transmit buffer.
 
@@ -789,8 +799,10 @@ static void r_spi_b_start_transfer (spi_b_instance_ctrl_t * p_ctrl)
  * @retval     FSP_ERR_ASSERTION An argument is invalid.
  * @retval     FSP_ERR_NOT_OPEN  The instance has not been initialized.
  * @retval     FSP_ERR_IN_USE    A transfer is already in progress.
- * @return                       See @ref RENESAS_ERROR_CODES for other possible return codes. This function internally
- *                               calls @ref transfer_api_t::reconfigure.
+ * @return                       See @ref RENESAS_ERROR_CODES for other possible return codes.
+ *                               This function calls:
+ *                                   * @ref transfer_api_t::infoGet
+ *                                   * @ref transfer_api_t::reconfigure
  **********************************************************************************************************************/
 static fsp_err_t r_spi_b_write_read_common (spi_ctrl_t * const    p_api_ctrl,
                                             void const          * p_src,
@@ -863,6 +875,11 @@ static fsp_err_t r_spi_b_write_read_common (spi_ctrl_t * const    p_api_ctrl,
         transfer_instance_t * p_transfer_rx = (transfer_instance_t *) p_ctrl->p_cfg->p_transfer_rx;
         transfer_info_t     * p_info        = p_transfer_rx->p_cfg->p_info;
 
+ #if BSP_CFG_DCACHE_ENABLED
+        p_info->transfer_settings_word = SPI_B_DTC_RX_TRANSFER_SETTINGS;
+        p_info->p_src = (void *) &(SPI_B_REG(p_ctrl->p_cfg->channel)->SPDR);
+ #endif
+
         /* Configure the receive DMA instance. */
         p_info->transfer_settings_word_b.size = size;
         p_info->length = (uint16_t) length;
@@ -887,6 +904,11 @@ static fsp_err_t r_spi_b_write_read_common (spi_ctrl_t * const    p_api_ctrl,
 
         transfer_instance_t * p_transfer_tx = (transfer_instance_t *) p_ctrl->p_cfg->p_transfer_tx;
         transfer_info_t     * p_info        = p_transfer_tx->p_cfg->p_info;
+
+ #if BSP_CFG_DCACHE_ENABLED
+        p_info->transfer_settings_word = SPI_B_DTC_TX_TRANSFER_SETTINGS;
+        p_info->p_dest                 = (void *) &(SPI_B_REG(p_ctrl->p_cfg->channel)->SPDR);
+ #endif
 
         /* Configure the transmit DMA instance. */
         p_info->transfer_settings_word_b.size = size;
@@ -1004,6 +1026,11 @@ static void r_spi_b_transmit (spi_b_instance_ctrl_t * p_ctrl)
     {
         return;
     }
+
+    /* Writing a value to the SPDR register is enabled only while the SPTEF flag = 1.
+     * If a value is written to the SPDR register while the SPTEF flag = 0, transmit buffer data is not updated.
+     * (See "SPI Status Register (SPCR)" description in the relevant hardware manual). */
+    FSP_HARDWARE_REGISTER_WAIT(p_ctrl->p_regs->SPSR_b.SPTEF, 1U);
 
     if (0 == p_ctrl->p_tx_data)
     {

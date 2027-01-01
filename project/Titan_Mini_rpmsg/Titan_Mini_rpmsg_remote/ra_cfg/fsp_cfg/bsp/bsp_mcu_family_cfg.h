@@ -15,10 +15,14 @@
 
             #if (_RA_CORE == CPU1)
                 #define BSP_CFG_CPU_CORE                     (1)
-                #define BSP_CFG_SKIP_INIT                    (1)
-                #define BSP_SECONDARY_CORE_BUILD             (1)
             #else
                 #define BSP_CFG_CPU_CORE                     (0)
+            #endif
+            #if defined(_RA_PRIMARY_CORE) && (_RA_PRIMARY_CORE != _RA_CORE)
+                #define BSP_SECONDARY_CORE_BUILD             (1)
+                #define BSP_CFG_SKIP_INIT                    (1)
+            #else
+                #define BSP_SECONDARY_CORE_BUILD             (0)
             #endif
 
             #define BSP_LOCO_HZ                 (32768)
@@ -92,7 +96,6 @@
 #endif
 
             /* Type 1 Peripheral Security Attribution */
-
             /* Peripheral Security Attribution Register (PSAR) Settings */
 #ifndef BSP_TZ_CFG_PSARB
 #define BSP_TZ_CFG_PSARB (\
@@ -156,8 +159,8 @@
 #endif
 #ifndef BSP_TZ_CFG_PSARE
 #define BSP_TZ_CFG_PSARE (\
-            (((RA_NOT_DEFINED > 0) ? 0U : 1U) << 0) /* WDT1 */ | \
-            (((RA_NOT_DEFINED > 0) ? 0U : 1U) << 1) /* WDT0 */ | \
+            (((RA_NOT_DEFINED > 0) ? ((BSP_CFG_CPU_CORE == 1) ? 0U : 1U) : 1U) << 0) /* WDT1 */ | \
+            (((RA_NOT_DEFINED > 0) ? ((BSP_CFG_CPU_CORE == 0) ? 0U : 1U) : 1U) << 1) /* WDT0 */ | \
             (((RA_NOT_DEFINED > 0) ? 0U : 1U) << 2) /* IWDT */ | \
             (((RA_NOT_DEFINED > 0) ? 0U : 1U) << 3) /* RTC */ | \
             (((RA_NOT_DEFINED > 0) ? 0U : 1U) << 8) /* ULPT1 */ | \
@@ -346,10 +349,10 @@
             ((0) << 1U) | /* SAIPCSEM1 */\
             ((0) << 8U) | /* SAIPCNMI0 */\
             ((0) << 9U) | /* SAIPCNMI1 */\
-            (((RA_NOT_DEFINED > 0) ? 0U : 1U) << 16U) /* IPC 00 */ | \
-            (((RA_NOT_DEFINED > 0) ? 0U : 1U) << 17U) /* IPC 01 */ | \
-            (((RA_NOT_DEFINED > 0) ? 0U : 1U) << 18U) /* IPC 10 */ | \
-            (((RA_NOT_DEFINED > 0) ? 0U : 1U) << 19U) /* IPC 11 */)
+            (((CPU1 == _RA_CORE && 1 > 0) ? 0U : 1U) << 16U) /* IPC 00 */ | \
+            (((CPU1 == _RA_CORE && 1 > 0) ? 0U : 1U) << 17U) /* IPC 01 */ | \
+            (((CPU0 == _RA_CORE && 1 > 0) ? 0U : 1U) << 18U) /* IPC 10 */ | \
+            (((CPU0 == _RA_CORE && 1 > 0) ? 0U : 1U) << 19U) /* IPC 11 */)
 #endif
 
             /* Security attribution of MRAM registers. */

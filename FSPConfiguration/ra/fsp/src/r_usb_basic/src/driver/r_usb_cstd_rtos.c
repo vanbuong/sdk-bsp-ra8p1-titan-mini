@@ -44,6 +44,7 @@
  ******************************************************************************/
  #if (BSP_CFG_RTOS == 1)
 TX_SEMAPHORE g_usb_peri_usbx_sem[USB_MAX_PIPE_NO + 1];
+
   #if defined(USB_CFG_OTG_USE)
 TX_TIMER g_usb_otg_detach_timer;
 TX_TIMER g_usb_otg_chattering_timer;
@@ -54,6 +55,13 @@ TX_TIMER g_usb2_otg_detach_timer;
   #endif                               /* defined(USB_CFG_OTG_USE) */
 
  #endif                                /* #if (BSP_CFG_RTOS == 1) */
+
+ #if (USB_PIPESEL_GUARD_REQUIRED == USB_CFG_ENABLE)
+
+/* Declare mutex */
+
+TX_MUTEX g_usbx_pipesel_mutex[USB_NUM_USBIP];
+ #endif                                /* (USB_PIPESEL_GUARD_REQUIRED == USB_CFG_ENABLE) */
 
 /******************************************************************************
  * Private global variables and functions
@@ -236,7 +244,8 @@ usb_rtos_err_t usb_rtos_configuration (usb_cfg_t const * const p_cfg)
     if (USB_MODE_HOST == p_cfg->usb_mode)
     {
   #if (USB_NUM_USBIP == 2)
-        if (!(g_usb_rtos_is_create[0] || g_usb_rtos_is_create[1]))
+        if (!(g_usb_rtos_is_create[0] || g_usb_rtos_is_create[1]) ||
+            (USB_MODE_PERI == g_usb_usbmode[!(p_cfg->module_number)]))
   #endif
         {
   #if ((USB_CFG_MODE & USB_CFG_HOST) == USB_CFG_HOST)
@@ -281,15 +290,40 @@ usb_rtos_err_t usb_rtos_configuration (usb_cfg_t const * const p_cfg)
             }
 
    #if defined(USB_CFG_HMSC_USE)
-            vSemaphoreCreateBinary(SemaphoreHandleRead);
+
+            /** Create the Read Semaphore if not already created. */
+            if (NULL == SemaphoreHandleRead)
+            {
+                vSemaphoreCreateBinary(SemaphoreHandleRead);
+
+                if (NULL == SemaphoreHandleRead)
+                {
+                    err = UsbRtos_Err_Init_Sem;
+
+                    return err;
+                }
+            }
 
             /** USB Host MSC **/
-            g_hmsc_mbx_hdl = xQueueCreate(QUEUE_SIZE, sizeof(void *));
             if (NULL == g_hmsc_mbx_hdl)
             {
-                err = UsbRtos_Err_Init_Mbx;
+                g_hmsc_mbx_hdl = xQueueCreate(QUEUE_SIZE, sizeof(void *));
+                if (NULL == g_hmsc_mbx_hdl)
+                {
+                    err = UsbRtos_Err_Init_Mbx;
 
-                return err;
+                    return err;
+                }
+            }
+            else
+            {
+                /* Reset existing Queue */
+                if (pdPASS != xQueueReset(g_hmsc_mbx_hdl))
+                {
+                    err = UsbRtos_Err_Init_Mbx;
+
+                    return err;
+                }
             }
 
             /** USB Host MSC (for class request) **/
@@ -736,12 +770,33 @@ usb_rtos_err_t usb_rtos_configuration (usb_cfg_t const * const p_cfg)
     }
   #endif
 
+  #if (USB_PIPESEL_GUARD_REQUIRED == USB_CFG_ENABLE)
+
+    /* Create PIPESEL mutex with priority inheritance enabled */
+    if (USB_IP0 == p_cfg->module_number)
+    {
+        ret = tx_mutex_create(&g_usbx_pipesel_mutex[USB_IP0], "usb0_pipesel_mutex", TX_INHERIT);
+    }
+    else
+    {
+        ret = tx_mutex_create(&g_usbx_pipesel_mutex[USB_IP1], "usb1_pipesel_mutex", TX_INHERIT);
+    }
+
+    if (TX_SUCCESS != ret)
+    {
+        err = UsbRtos_Err_Init_Mtx;
+
+        return err;
+    }
+  #endif                               /* (USB_PIPESEL_GUARD_REQUIRED == USB_CFG_ENABLE) */
+
   #if !defined(USB_CFG_OTG_USE)
     if (USB_MODE_HOST == p_cfg->usb_mode)
   #endif                               /* !defined (USB_CFG_OTG_USE)*/
     {
   #if (USB_NUM_USBIP == 2)
-        if (!(g_usb_rtos_is_create[0] || g_usb_rtos_is_create[1]))
+        if (!(g_usb_rtos_is_create[0] || g_usb_rtos_is_create[1]) ||
+            (USB_MODE_PERI == g_usb_usbmode[!(p_cfg->module_number)]))
   #endif
         {
   #if ((USB_CFG_MODE & USB_CFG_HOST) == USB_CFG_HOST)
@@ -1085,10 +1140,18 @@ usb_rtos_err_t usb_rtos_delete (uint8_t module_number)
     if (USB_MODE_HOST == g_usb_usbmode[module_number])
     {
   #if (USB_NUM_USBIP == 2)
-        if (!(g_usb_rtos_is_create[0] || g_usb_rtos_is_create[1]))
+        if (!(g_usb_rtos_is_create[0] || g_usb_rtos_is_create[1]) || (USB_MODE_PERI == g_usb_usbmode[!module_number]))
   #endif
         {
   #if ((USB_CFG_MODE & USB_CFG_HOST) == USB_CFG_HOST)
+
+            /** USB Task Deletion **/
+            vTaskDelete(g_hcd_tsk_hdl);
+
+   #if USB_CFG_HUB == USB_CFG_ENABLE
+            vTaskDelete(g_hub_tsk_hdl);
+   #endif                              /* USB_CFG_HUB == USB_CFG_ENABLE */
+            vTaskDelete(g_mgr_tsk_hdl);
 
             /** Delete mailbox for each task. **/
             /** USB HCD task **/
@@ -1104,10 +1167,6 @@ usb_rtos_err_t usb_rtos_delete (uint8_t module_number)
             vQueueDelete(g_cls_mbx_hdl);
 
    #if defined(USB_CFG_HMSC_USE)
-            vSemaphoreDelete(SemaphoreHandleRead);
-
-            /** USB Host MSC **/
-            vQueueDelete(g_hmsc_mbx_hdl);
 
             /** USB Host MSC (for class request) **/
             vQueueDelete(g_hmsc_req_mbx_hdl);
@@ -1196,14 +1255,6 @@ usb_rtos_err_t usb_rtos_delete (uint8_t module_number)
                 vPortFree(g_p_hhid_mpl[i]);
             }
    #endif                              /* defined(USB_CFG_HHID_USE) */
-
-            /** USB Tasks Creation **/
-            vTaskDelete(g_hcd_tsk_hdl);
-
-   #if USB_CFG_HUB == USB_CFG_ENABLE
-            vTaskDelete(g_hub_tsk_hdl);
-   #endif                              /* USB_CFG_HUB == USB_CFG_ENABLE */
-            vTaskDelete(g_mgr_tsk_hdl);
   #endif                               /* ( (USB_CFG_MODE & USB_CFG_HOST) == USB_CFG_HOST ) */
         }
     }
@@ -1211,7 +1262,7 @@ usb_rtos_err_t usb_rtos_delete (uint8_t module_number)
     {
   #if ((USB_CFG_MODE & USB_CFG_PERI) == USB_CFG_PERI)
 
-        /** USB Tasks Creation **/
+        /** USB Task Deletion **/
         vTaskDelete(g_pcd_tsk_hdl);
 
         /** Delete mailbox **/
@@ -1220,7 +1271,7 @@ usb_rtos_err_t usb_rtos_delete (uint8_t module_number)
 
    #if defined(USB_CFG_PMSC_USE)
 
-        /** USB Tasks Creation **/
+        /** USB Task Deletion **/
         vTaskDelete(g_pmsc_tsk_hdl);
 
         /** Delete mailbox **/
@@ -1281,12 +1332,32 @@ usb_rtos_err_t usb_rtos_delete (uint8_t module_number)
     }
   #endif
 
+  #if (USB_PIPESEL_GUARD_REQUIRED == USB_CFG_ENABLE)
+
+    /* Delete mutex for PIPESEL register */
+    if (USB_IP0 == module_number)
+    {
+        ret = tx_mutex_delete(&g_usbx_pipesel_mutex[USB_IP0]);
+    }
+    else
+    {
+        ret = tx_mutex_delete(&g_usbx_pipesel_mutex[USB_IP1]);
+    }
+
+    if (TX_SUCCESS != ret)
+    {
+        err = UsbRtos_Err_Delete_Mtx;
+
+        return err;
+    }
+  #endif                               /* (USB_PIPESEL_GUARD_REQUIRED == USB_CFG_ENABLE) */
+
   #if !defined(USB_CFG_OTG_USE)
     if (USB_MODE_HOST == g_usb_usbmode[module_number])
   #endif                               /* !defined (USB_CFG_OTG_USE)*/
     {
   #if (USB_NUM_USBIP == 2)
-        if (!(g_usb_rtos_is_create[0] || g_usb_rtos_is_create[1]))
+        if (!(g_usb_rtos_is_create[0] || g_usb_rtos_is_create[1]) || (USB_MODE_PERI == g_usb_usbmode[!module_number]))
   #endif
         {
   #if ((USB_CFG_MODE & USB_CFG_HOST) == USB_CFG_HOST)
@@ -1441,7 +1512,7 @@ usb_rtos_err_t usb_rtos_delete (uint8_t module_number)
             return err;
         }
 
-        /** USB Tasks Creation **/
+        /** USB Task Deletion **/
         ret = tx_thread_delete(&g_pcd_tsk_hdl); /** Task handler for use later      **/
         if (TX_SUCCESS != ret)
         {

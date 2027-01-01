@@ -687,7 +687,7 @@ sci_b_uart_instance_ctrl_t     g_uart1_ctrl;
 
             sci_b_baud_setting_t               g_uart1_baud_setting =
             {
-                /* Baud rate calculated with 0.469% error. */ .baudrate_bits_b.abcse = 0, .baudrate_bits_b.abcs = 0, .baudrate_bits_b.bgdm = 1, .baudrate_bits_b.cks = 0, .baudrate_bits_b.brr = 53, .baudrate_bits_b.mddr = (uint8_t) 256, .baudrate_bits_b.brme = false
+                /* Actual baud rate: 115741 bps. Error: 0.469%. */ .baudrate_bits_b.abcse = 0, .baudrate_bits_b.abcs = 0, .baudrate_bits_b.bgdm = 1, .baudrate_bits_b.cks = 0, .baudrate_bits_b.brr = 53, .baudrate_bits_b.mddr = (uint8_t) 256, .baudrate_bits_b.brme = false
             };
 
             /** UART extended configuration for UARTonSCI HAL driver */
@@ -770,8 +770,8 @@ const uart_instance_t g_uart1 =
 };
 dtc_instance_ctrl_t g_transfer4_ctrl;
 
-#if (1 == 1)
-transfer_info_t g_transfer4_info DTC_TRANSFER_INFO_ALIGNMENT =
+#if (BSP_CFG_DCACHE_ENABLED) && (1 == 1)
+const transfer_info_t g_transfer4_user_config_info =
 {
     .transfer_settings_word_b.dest_addr_mode = TRANSFER_ADDR_MODE_INCREMENTED,
     .transfer_settings_word_b.repeat_area    = TRANSFER_REPEAT_AREA_DESTINATION,
@@ -785,27 +785,69 @@ transfer_info_t g_transfer4_info DTC_TRANSFER_INFO_ALIGNMENT =
     .num_blocks                              = (uint16_t) 0,
     .length                                  = (uint16_t) 0,
 };
+#endif
 
-#elif (1 > 1)
-/* User is responsible to initialize the array. */
-transfer_info_t g_transfer4_info[1] DTC_TRANSFER_INFO_ALIGNMENT;
+#if BSP_CFG_DCACHE_ENABLED
+    #if (1 > 0)
+    transfer_info_t g_transfer4_info_fsp_nocache[1] DTC_TRANSFER_INFO_ALIGNMENT;
+    #else
+    /* User must call api::reconfigure before enable DTC transfer. */
+    #endif
 #else
-/* User must call api::reconfigure before enable DTC transfer. */
+    #if (1 == 1)
+    transfer_info_t g_transfer4_info DTC_TRANSFER_INFO_ALIGNMENT =
+    {
+        .transfer_settings_word_b.dest_addr_mode = TRANSFER_ADDR_MODE_INCREMENTED,
+        .transfer_settings_word_b.repeat_area    = TRANSFER_REPEAT_AREA_DESTINATION,
+        .transfer_settings_word_b.irq            = TRANSFER_IRQ_END,
+        .transfer_settings_word_b.chain_mode     = TRANSFER_CHAIN_MODE_DISABLED,
+        .transfer_settings_word_b.src_addr_mode  = TRANSFER_ADDR_MODE_FIXED,
+        .transfer_settings_word_b.size           = TRANSFER_SIZE_2_BYTE,
+        .transfer_settings_word_b.mode           = TRANSFER_MODE_NORMAL,
+        .p_dest                                  = (void *) NULL,
+        .p_src                                   = (void const *) NULL,
+        .num_blocks                              = (uint16_t) 0,
+        .length                                  = (uint16_t) 0,
+    };
+    #elif (1 > 1)
+    /* User is responsible to initialize the array. */
+    transfer_info_t g_transfer4_info[1] DTC_TRANSFER_INFO_ALIGNMENT;
+    #else
+    /* User must call api::reconfigure before enable DTC transfer. */
+    #endif
 #endif
 
 const dtc_extended_cfg_t g_transfer4_cfg_extend =
 {
     .activation_source   = VECTOR_NUMBER_SPI1_RXI,
+
+#if BSP_CFG_DCACHE_ENABLED
+    #if (1 == 1)
+        .p_user_config_info =  &g_transfer4_user_config_info,
+    #else
+        .p_user_config_info = NULL,
+    #endif
+#else
+    /* p_user_config_info not present. */
+#endif
 };
 
 const transfer_cfg_t g_transfer4_cfg =
 {
-#if (1 == 1)
-    .p_info              = &g_transfer4_info,
-#elif (1 > 1)
-    .p_info              = g_transfer4_info,
+#if BSP_CFG_DCACHE_ENABLED
+    #if (1 > 0)
+        .p_info              = g_transfer4_info_fsp_nocache,
+    #else
+        .p_info = NULL,
+    #endif
 #else
-    .p_info = NULL,
+    #if (1 == 1)
+        .p_info              = &g_transfer4_info,
+    #elif (1 > 1)
+        .p_info              = g_transfer4_info,
+    #else
+        .p_info = NULL,
+    #endif
 #endif
     .p_extend            = &g_transfer4_cfg_extend,
 };
@@ -819,8 +861,8 @@ const transfer_instance_t g_transfer4 =
 };
 dtc_instance_ctrl_t g_transfer3_ctrl;
 
-#if (1 == 1)
-transfer_info_t g_transfer3_info DTC_TRANSFER_INFO_ALIGNMENT =
+#if (BSP_CFG_DCACHE_ENABLED) && (1 == 1)
+const transfer_info_t g_transfer3_user_config_info =
 {
     .transfer_settings_word_b.dest_addr_mode = TRANSFER_ADDR_MODE_FIXED,
     .transfer_settings_word_b.repeat_area    = TRANSFER_REPEAT_AREA_SOURCE,
@@ -834,27 +876,69 @@ transfer_info_t g_transfer3_info DTC_TRANSFER_INFO_ALIGNMENT =
     .num_blocks                              = (uint16_t) 0,
     .length                                  = (uint16_t) 0,
 };
+#endif
 
-#elif (1 > 1)
-/* User is responsible to initialize the array. */
-transfer_info_t g_transfer3_info[1] DTC_TRANSFER_INFO_ALIGNMENT;
+#if BSP_CFG_DCACHE_ENABLED
+    #if (1 > 0)
+    transfer_info_t g_transfer3_info_fsp_nocache[1] DTC_TRANSFER_INFO_ALIGNMENT;
+    #else
+    /* User must call api::reconfigure before enable DTC transfer. */
+    #endif
 #else
-/* User must call api::reconfigure before enable DTC transfer. */
+    #if (1 == 1)
+    transfer_info_t g_transfer3_info DTC_TRANSFER_INFO_ALIGNMENT =
+    {
+        .transfer_settings_word_b.dest_addr_mode = TRANSFER_ADDR_MODE_FIXED,
+        .transfer_settings_word_b.repeat_area    = TRANSFER_REPEAT_AREA_SOURCE,
+        .transfer_settings_word_b.irq            = TRANSFER_IRQ_END,
+        .transfer_settings_word_b.chain_mode     = TRANSFER_CHAIN_MODE_DISABLED,
+        .transfer_settings_word_b.src_addr_mode  = TRANSFER_ADDR_MODE_INCREMENTED,
+        .transfer_settings_word_b.size           = TRANSFER_SIZE_2_BYTE,
+        .transfer_settings_word_b.mode           = TRANSFER_MODE_NORMAL,
+        .p_dest                                  = (void *) NULL,
+        .p_src                                   = (void const *) NULL,
+        .num_blocks                              = (uint16_t) 0,
+        .length                                  = (uint16_t) 0,
+    };
+    #elif (1 > 1)
+    /* User is responsible to initialize the array. */
+    transfer_info_t g_transfer3_info[1] DTC_TRANSFER_INFO_ALIGNMENT;
+    #else
+    /* User must call api::reconfigure before enable DTC transfer. */
+    #endif
 #endif
 
 const dtc_extended_cfg_t g_transfer3_cfg_extend =
 {
     .activation_source   = VECTOR_NUMBER_SPI1_TXI,
+
+#if BSP_CFG_DCACHE_ENABLED
+    #if (1 == 1)
+        .p_user_config_info =  &g_transfer3_user_config_info,
+    #else
+        .p_user_config_info = NULL,
+    #endif
+#else
+    /* p_user_config_info not present. */
+#endif
 };
 
 const transfer_cfg_t g_transfer3_cfg =
 {
-#if (1 == 1)
-    .p_info              = &g_transfer3_info,
-#elif (1 > 1)
-    .p_info              = g_transfer3_info,
+#if BSP_CFG_DCACHE_ENABLED
+    #if (1 > 0)
+        .p_info              = g_transfer3_info_fsp_nocache,
+    #else
+        .p_info = NULL,
+    #endif
 #else
-    .p_info = NULL,
+    #if (1 == 1)
+        .p_info              = &g_transfer3_info,
+    #elif (1 > 1)
+        .p_info              = g_transfer3_info,
+    #else
+        .p_info = NULL,
+    #endif
 #endif
     .p_extend            = &g_transfer3_cfg_extend,
 };
@@ -990,6 +1074,7 @@ const dmac_extended_cfg_t g_transfer0_extend =
 {
     .offset              = 0,
     .src_buffer_size     = 0,
+    .transfer_keep       = DMAC_TRANSFER_KEEP_DISABLED,
 #if defined(VECTOR_NUMBER_DMAC0_INT)
     .irq                 = VECTOR_NUMBER_DMAC0_INT,
 #else
@@ -1021,6 +1106,11 @@ static ospi_b_timing_setting_t g_ospi_b_timing_settings =
     .command_to_command_interval = OSPI_B_COMMAND_INTERVAL_CLOCKS_2,
     .cs_pullup_lag               = OSPI_B_COMMAND_CS_PULLUP_CLOCKS_NO_EXTENSION,
     .cs_pulldown_lead            = OSPI_B_COMMAND_CS_PULLDOWN_CLOCKS_NO_EXTENSION,
+	.reset_pattern_repeat_count  = OSPI_B_IN_BAND_RESET_REPEAT_4,
+    .reset_pattern_width_cycle   = OSPI_B_IN_BAND_RESET_WIDTH_16_CYCLES,
+    .reset_pattern_sio_setup_time_cycle = OSPI_B_IN_BAND_RESET_SIO_SETUP_1_CYCLE,
+    .reset_pin_hold_time         = 1,
+    .reset_recovery_time         = 1,
     .sdr_drive_timing            = OSPI_B_SDR_DRIVE_TIMING_BEFORE_CK,
     .sdr_sampling_edge           = OSPI_B_CK_EDGE_FALLING,
     .sdr_sampling_delay          = OSPI_B_SDR_SAMPLING_DELAY_NONE,
@@ -4537,14 +4627,14 @@ const adc_b_extended_cfg_t g_adc0_cfg_extend =
                           0,
                           },
     .user_gain_tables = {
-                        ((1U << R_ADC_B0_ADUGTR0_UGAINI_Pos) + (uint32_t)(0 * (R_ADC_B0_ADUGTR0_UGAINF_Msk + 1))),
-                        ((1U << R_ADC_B0_ADUGTR1_UGAINI_Pos) + (uint32_t)(0 * (R_ADC_B0_ADUGTR1_UGAINF_Msk + 1))),
-                        ((1U << R_ADC_B0_ADUGTR2_UGAINI_Pos) + (uint32_t)(0 * (R_ADC_B0_ADUGTR2_UGAINF_Msk + 1))),
-                        ((1U << R_ADC_B0_ADUGTR3_UGAINI_Pos) + (uint32_t)(0 * (R_ADC_B0_ADUGTR3_UGAINF_Msk + 1))),
-                        ((1U << R_ADC_B0_ADUGTR4_UGAINI_Pos) + (uint32_t)(0 * (R_ADC_B0_ADUGTR4_UGAINF_Msk + 1))),
-                        ((1U << R_ADC_B0_ADUGTR5_UGAINI_Pos) + (uint32_t)(0 * (R_ADC_B0_ADUGTR5_UGAINF_Msk + 1))),
-                        ((1U << R_ADC_B0_ADUGTR6_UGAINI_Pos) + (uint32_t)(0 * (R_ADC_B0_ADUGTR6_UGAINF_Msk + 1))),
-                        ((1U << R_ADC_B0_ADUGTR7_UGAINI_Pos) + (uint32_t)(0 * (R_ADC_B0_ADUGTR7_UGAINF_Msk + 1))),
+                        /* Actual gain: 1 */ ((1U << R_ADC_B0_ADUGTR0_UGAINI_Pos) + (uint32_t)(0 * (R_ADC_B0_ADUGTR0_UGAINF_Msk + 1))),
+                        /* Actual gain: 1 */ ((1U << R_ADC_B0_ADUGTR1_UGAINI_Pos) + (uint32_t)(0 * (R_ADC_B0_ADUGTR1_UGAINF_Msk + 1))),
+                        /* Actual gain: 1 */ ((1U << R_ADC_B0_ADUGTR2_UGAINI_Pos) + (uint32_t)(0 * (R_ADC_B0_ADUGTR2_UGAINF_Msk + 1))),
+                        /* Actual gain: 1 */ ((1U << R_ADC_B0_ADUGTR3_UGAINI_Pos) + (uint32_t)(0 * (R_ADC_B0_ADUGTR3_UGAINF_Msk + 1))),
+                        /* Actual gain: 1 */ ((1U << R_ADC_B0_ADUGTR4_UGAINI_Pos) + (uint32_t)(0 * (R_ADC_B0_ADUGTR4_UGAINF_Msk + 1))),
+                        /* Actual gain: 1 */ ((1U << R_ADC_B0_ADUGTR5_UGAINI_Pos) + (uint32_t)(0 * (R_ADC_B0_ADUGTR5_UGAINF_Msk + 1))),
+                        /* Actual gain: 1 */ ((1U << R_ADC_B0_ADUGTR6_UGAINI_Pos) + (uint32_t)(0 * (R_ADC_B0_ADUGTR6_UGAINF_Msk + 1))),
+                        /* Actual gain: 1 */ ((1U << R_ADC_B0_ADUGTR7_UGAINI_Pos) + (uint32_t)(0 * (R_ADC_B0_ADUGTR7_UGAINF_Msk + 1))),
                         },
     .limiter_clip_interrupt_enable_mask = ( 0x00),
     .limiter_clip_tables = {
@@ -4998,8 +5088,8 @@ const timer_instance_t g_timer2 =
 };
 dtc_instance_ctrl_t g_transfer2_ctrl;
 
-#if (1 == 1)
-transfer_info_t g_transfer2_info DTC_TRANSFER_INFO_ALIGNMENT =
+#if (BSP_CFG_DCACHE_ENABLED) && (1 == 1)
+const transfer_info_t g_transfer2_user_config_info =
 {
     .transfer_settings_word_b.dest_addr_mode = TRANSFER_ADDR_MODE_FIXED,
     .transfer_settings_word_b.repeat_area    = TRANSFER_REPEAT_AREA_SOURCE,
@@ -5013,27 +5103,69 @@ transfer_info_t g_transfer2_info DTC_TRANSFER_INFO_ALIGNMENT =
     .num_blocks                              = (uint16_t) 0,
     .length                                  = (uint16_t) 0,
 };
+#endif
 
-#elif (1 > 1)
-/* User is responsible to initialize the array. */
-transfer_info_t g_transfer2_info[1] DTC_TRANSFER_INFO_ALIGNMENT;
+#if BSP_CFG_DCACHE_ENABLED
+    #if (1 > 0)
+    transfer_info_t g_transfer2_info_fsp_nocache[1] DTC_TRANSFER_INFO_ALIGNMENT;
+    #else
+    /* User must call api::reconfigure before enable DTC transfer. */
+    #endif
 #else
-/* User must call api::reconfigure before enable DTC transfer. */
+    #if (1 == 1)
+    transfer_info_t g_transfer2_info DTC_TRANSFER_INFO_ALIGNMENT =
+    {
+        .transfer_settings_word_b.dest_addr_mode = TRANSFER_ADDR_MODE_FIXED,
+        .transfer_settings_word_b.repeat_area    = TRANSFER_REPEAT_AREA_SOURCE,
+        .transfer_settings_word_b.irq            = TRANSFER_IRQ_END,
+        .transfer_settings_word_b.chain_mode     = TRANSFER_CHAIN_MODE_DISABLED,
+        .transfer_settings_word_b.src_addr_mode  = TRANSFER_ADDR_MODE_INCREMENTED,
+        .transfer_settings_word_b.size           = TRANSFER_SIZE_4_BYTE,
+        .transfer_settings_word_b.mode           = TRANSFER_MODE_BLOCK,
+        .p_dest                                  = (void *) NULL,
+        .p_src                                   = (void const *) NULL,
+        .num_blocks                              = (uint16_t) 0,
+        .length                                  = (uint16_t) 0,
+    };
+    #elif (1 > 1)
+    /* User is responsible to initialize the array. */
+    transfer_info_t g_transfer2_info[1] DTC_TRANSFER_INFO_ALIGNMENT;
+    #else
+    /* User must call api::reconfigure before enable DTC transfer. */
+    #endif
 #endif
 
 const dtc_extended_cfg_t g_transfer2_cfg_extend =
 {
     .activation_source   = VECTOR_NUMBER_SSI0_TXI,
+
+#if BSP_CFG_DCACHE_ENABLED
+    #if (1 == 1)
+        .p_user_config_info =  &g_transfer2_user_config_info,
+    #else
+        .p_user_config_info = NULL,
+    #endif
+#else
+    /* p_user_config_info not present. */
+#endif
 };
 
 const transfer_cfg_t g_transfer2_cfg =
 {
-#if (1 == 1)
-    .p_info              = &g_transfer2_info,
-#elif (1 > 1)
-    .p_info              = g_transfer2_info,
+#if BSP_CFG_DCACHE_ENABLED
+    #if (1 > 0)
+        .p_info              = g_transfer2_info_fsp_nocache,
+    #else
+        .p_info = NULL,
+    #endif
 #else
-    .p_info = NULL,
+    #if (1 == 1)
+        .p_info              = &g_transfer2_info,
+    #elif (1 > 1)
+        .p_info              = g_transfer2_info,
+    #else
+        .p_info = NULL,
+    #endif
 #endif
     .p_extend            = &g_transfer2_cfg_extend,
 };
@@ -5124,6 +5256,7 @@ const dmac_extended_cfg_t g_transfer1_extend =
 {
     .offset              = 1,
     .src_buffer_size     = 1,
+    .transfer_keep       = DMAC_TRANSFER_KEEP_DISABLED,
 #if defined(VECTOR_NUMBER_DMAC0_INT)
     .irq                 = VECTOR_NUMBER_DMAC0_INT,
 #else
@@ -5398,7 +5531,7 @@ sci_b_uart_instance_ctrl_t     g_uart2_ctrl;
 
             sci_b_baud_setting_t               g_uart2_baud_setting =
             {
-                /* Baud rate calculated with 0.469% error. */ .baudrate_bits_b.abcse = 0, .baudrate_bits_b.abcs = 0, .baudrate_bits_b.bgdm = 1, .baudrate_bits_b.cks = 0, .baudrate_bits_b.brr = 53, .baudrate_bits_b.mddr = (uint8_t) 256, .baudrate_bits_b.brme = false
+                /* Actual baud rate: 115741 bps. Error: 0.469%. */ .baudrate_bits_b.abcse = 0, .baudrate_bits_b.abcs = 0, .baudrate_bits_b.bgdm = 1, .baudrate_bits_b.cks = 0, .baudrate_bits_b.brr = 53, .baudrate_bits_b.mddr = (uint8_t) 256, .baudrate_bits_b.brme = false
             };
 
             /** UART extended configuration for UARTonSCI HAL driver */
@@ -5483,6 +5616,10 @@ rmac_instance_ctrl_t g_ether0_ctrl;
             static rmac_buffer_node_t g_ether0_buffer_node_list[24];
 
             uint8_t g_ether0_mac_address[6] = { 0x00,0x11,0x22,0x33,0x44,0x55 };
+            layer3_switch_target_port_bitmaps_t g_ether0_target_port_bitmap =
+            {
+                .ports = {  0U, },
+            };
 
             layer3_switch_ts_reception_process_descriptor_t g_ether0_ts_descriptor_array0[8];rmac_queue_info_t g_ether0_ts_queue[1] =
  {
@@ -5496,7 +5633,7 @@ rmac_instance_ctrl_t g_ether0_ctrl;
 .rx_timestamp_storage  = LAYER3_SWITCH_RX_TIMESTAMP_STORAGE_DISABLE,
 }},
 };
-            layer3_switch_descriptor_t           g_ether0_tx_descriptor_array0[3+1];layer3_switch_descriptor_t           g_ether0_tx_descriptor_array1[3+1];rmac_queue_info_t g_ether0_tx_queue_list[2] =
+            layer3_switch_tx_descriptor_t           g_ether0_tx_descriptor_array0[3+1];layer3_switch_tx_descriptor_t           g_ether0_tx_descriptor_array1[3+1];rmac_queue_info_t g_ether0_tx_queue_list[2] =
  {
 { .queue_cfg={.array_length       = 3+1,
 .p_descriptor_array = g_ether0_tx_descriptor_array0,
@@ -5517,7 +5654,7 @@ rmac_instance_ctrl_t g_ether0_ctrl;
 .rx_timestamp_storage = LAYER3_SWITCH_RX_TIMESTAMP_STORAGE_DISABLE,
 }},
 };
-            layer3_switch_descriptor_t           g_ether0_rx_descriptor_array0[3+1];layer3_switch_descriptor_t           g_ether0_rx_descriptor_array1[3+1];rmac_queue_info_t g_ether0_rx_queue_list[2] =
+            layer3_switch_rx_descriptor_t           g_ether0_rx_descriptor_array0[3+1];layer3_switch_rx_descriptor_t           g_ether0_rx_descriptor_array1[3+1];rmac_queue_info_t g_ether0_rx_queue_list[2] =
  {
 { .queue_cfg={.array_length       = 3+1,
 .p_descriptor_array = g_ether0_rx_descriptor_array0,
@@ -5565,6 +5702,8 @@ rmac_instance_ctrl_t g_ether0_ctrl;
                 .p_buffer_node_list      = g_ether0_buffer_node_list,
                 .buffer_node_num         = 24,
                 .transmission_descriptor_format       = RMAC_TRANSMISSION_DESCRIPTOR_FORMAT_DIRECT,
+                .p_link_monitored_ports      = &g_ether0_target_port_bitmap,
+                .link_detection   = RMAC_LINK_DETECTION_DEFAULT_PORTS_UP,
             };
             uint8_t g_ether0_ether_buffer0[1536];
 uint8_t g_ether0_ether_buffer1[1536];

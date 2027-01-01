@@ -6,4 +6,7 @@
 #define OFS_WDT  (1 << 17 | 3 << 18 | 15 << 20 | 3 << 24 | 3 << 26 | 1 << 28 | 1 << 30)
 #define BSP_CFG_OPTION_SETTING_OFS0  (OFS_IWDT | OFS_WDT)
 #endif
+#ifndef BSP_CFG_OPTION_SETTING_DCIRD
+#define BSP_CFG_OPTION_SETTING_DCIRD  ((BSP_CFG_CPU_CORE == 1) ? 0xFFFFFFFEU : 0xFFFFFFFFU)
+#endif
 #endif /* BSP_MCU_OFS_CFG_H_ */

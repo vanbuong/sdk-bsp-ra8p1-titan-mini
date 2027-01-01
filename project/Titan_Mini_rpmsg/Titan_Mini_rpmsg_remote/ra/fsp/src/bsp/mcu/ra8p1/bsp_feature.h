@@ -159,6 +159,7 @@
 #define BSP_FEATURE_CGC_HOCOWTCR_VALUE                                  (0UL)           // HOCO stabilization wait time register value for 64 MHz.
 #define BSP_FEATURE_CGC_ICLK_DIV_RESET                                  (BSP_CLOCKS_SYS_CLOCK_DIV_1)    // Reset value of the ICLK divider.
 #define BSP_FEATURE_CGC_LOCO_STABILIZATION_MAX_US                       (61UL)          // LOCO stabilization time in microseconds.
+#define BSP_FEATURE_CGC_LOW_SPEED_ICLK_MATCHES_PCLKB                    (0UL)           // Low-speed mode requires SCKDIVCR.ICK to match SCKDIVCR.PCKB (ICLK must equal PCLKB).
 #define BSP_FEATURE_CGC_LOW_SPEED_MAX_FREQ_HZ                           (1000000UL)     // Maximum frequency during low-speed operation.
 #define BSP_FEATURE_CGC_LOW_SPEED_SUPPORT_MAIN_OSC                      (1UL)           // The main clock oscillator is available in low-speed mode.
 #define BSP_FEATURE_CGC_LOW_VOLTAGE_MAX_FREQ_HZ                         (0UL)           // Maximum frequency during low-voltage mode.
@@ -203,9 +204,12 @@
 #define BSP_FEATURE_CRC_SNOOP_ADDRESS_TYPE_TDR                          (0x04UL)        // Used to indicate the type of register being snooped on; derived from the least-significant nybble of the address of SCI TDR registers.
 
 #define BSP_FEATURE_CTSU_IS_AVAILABLE                                   (0UL)
+#define BSP_FEATURE_CTSU_CORRECTION_TYPE                                (0UL)           // Feature not available on this device.
 #define BSP_FEATURE_CTSU_CTSUCHAC_REGISTER_COUNT                        (0UL)           // Feature not available on this device.
 #define BSP_FEATURE_CTSU_CTSUCHTRC_REGISTER_COUNT                       (0UL)           // Feature not available on this device.
 #define BSP_FEATURE_CTSU_HAS_TXVSEL                                     (0UL)           // Feature not available on this device.
+#define BSP_FEATURE_CTSU_SUCLK_LV_MAX_MHZ                               (0UL)           // Feature not available on this device.
+#define BSP_FEATURE_CTSU_SUCLK_MAX_MHZ                                  (0UL)           // Feature not available on this device.
 #define BSP_FEATURE_CTSU_VERSION                                        (0UL)           // Feature not available on this device.
 
 #define BSP_FEATURE_DAC_IS_AVAILABLE                                    (1UL)
@@ -233,6 +237,7 @@
 #define BSP_FEATURE_DMAC_HAS_DELSR                                      (0UL)           // DELSRn registers are available in the DMA peripheral block.
 #define BSP_FEATURE_DMAC_HAS_DMCTL                                      (1UL)           // DMCTL register is available in the DMA peripheral block.
 #define BSP_FEATURE_DMAC_HAS_REPEAT_BLOCK_MODE                          (1UL)           // DMTMD register's MD bit-field allows repeat-block transfers (value: 0b11).
+#define BSP_FEATURE_DMAC_HAS_TRANSFER_KEEP                              (1UL)           // DMTMD register's TKP bit-field is available for Free-running support.
 #define BSP_FEATURE_DMAC_NUM_CHANNELS                                   (8UL)           // Number of DMAC channels available.
 #define BSP_FEATURE_DMAC_SUPPORT_TRANSFER_8_BYTE                        (1UL)           // DMAC Support 64 bit transfer size.
 
@@ -319,6 +324,7 @@
 #define BSP_FEATURE_GPT_AD_DIRECT_START_SUPPORTED                       (1UL)           // GPT A/D conversion start request is directly output to ADC instead of via the ELC.
 #define BSP_FEATURE_GPT_CLOCK_DIVIDER_STEP_SIZE                         (2UL)           // Multiplicative step size of the clock divider (GTCR.TPCS).
 #define BSP_FEATURE_GPT_CLOCK_DIVIDER_VALUE_7_9_VALID                   (0UL)           // Whether or not the bit-values of 0b0111 and 0b1001 are valid divider settings (GTCR.TPCS).
+#define BSP_FEATURE_GPT_COMPLEMENTARY_SUPPORTED                         (1UL)           // Complementary PWM is supported.
 #define BSP_FEATURE_GPT_EVENT_COUNT_CHANNEL_MASK                        (0x3FFFUL)      // Mask of channels that support event count input (has GTUPSR register).
 #define BSP_FEATURE_GPT_EVENT_COUNT_SUPPORTED                           (1UL)           // At least one channel supports event counts.
 #define BSP_FEATURE_GPT_GPTE_CHANNEL_MASK                               (0x3FF0UL)      // Mask of GPT channels that are the GPTE implementation.
@@ -344,6 +350,7 @@
 #define BSP_FEATURE_I3C_IS_AVAILABLE                                    (1UL)
 #define BSP_FEATURE_I3C_HAS_CLOCK                                       (1UL)           // Indicates there is a separate clock for the I3C.
 #define BSP_FEATURE_I3C_HAS_HDR_MODE                                    (1UL)           // I3C support high data rate mode.
+#define BSP_FEATURE_I3C_HAS_OUTCTL_SDHDCYC                              (0UL)           // I3C supports SDA hold cycle.
 #define BSP_FEATURE_I3C_MAX_DEV_COUNT                                   (8UL)           // Maximum number of bus devices.
 #define BSP_FEATURE_I3C_MSTP_OFFSET                                     (4UL)           // Offset of the MSTP bit for the I3C peripherals.
 #define BSP_FEATURE_I3C_NTDTBP0_DEPTH                                   (16UL)          // Depth of the normal transmit data buffer.
@@ -399,6 +406,9 @@
 #define BSP_FEATURE_LPM_HAS_DPSIEGR4                                    (1UL)           // The DPSIEGR4 register is available.
 #define BSP_FEATURE_LPM_HAS_DPSIER4                                     (1UL)           // The DPSIER4 register is available.
 #define BSP_FEATURE_LPM_HAS_DPSIER5                                     (1UL)           // The DPSIER5 register is available.
+#define BSP_FEATURE_LPM_HAS_DSLPWUPIRQEN0                               (1UL)           // The DSLPWUPIRQEN0 registers are available.
+#define BSP_FEATURE_LPM_HAS_DSLPWUPIRQEN1                               (1UL)           // The DSLPWUPIRQEN1 registers are available.
+#define BSP_FEATURE_LPM_HAS_DSLPWUPIRQEN2                               (1UL)           // The DSLPWUPIRQEN2 registers are available.
 #define BSP_FEATURE_LPM_HAS_FLASH_MODE_SELECT                           (0UL)           // The SBYCR.FLSTP field is available.
 #define BSP_FEATURE_LPM_HAS_HOCO_STARTUP_SPEED_MODE                     (0UL)           // The SBYCR.FWKUP field is available.
 #define BSP_FEATURE_LPM_HAS_LDO_SKEEP                                   (1UL)           // PLL1LDOCR, PLL2LDOCR and HOCOLDOCR registers are available.

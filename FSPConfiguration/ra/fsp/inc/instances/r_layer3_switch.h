@@ -35,6 +35,9 @@ FSP_HEADER
  **********************************************************************************************************************/
 
 /** GWCA descriptor. */
+typedef void layer3_switch_descriptor_t;
+
+/** GWCA Basic descriptor. */
 typedef struct st_layer3_switch_basic_descriptor
 {
 #if ((defined(__GNUC__) && (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)) || (defined(__ARMCC_VERSION) && \
@@ -52,8 +55,8 @@ typedef struct st_layer3_switch_basic_descriptor
 #endif
 } layer3_switch_basic_descriptor_t;
 
-/** GWCA extended descriptor. */
-typedef struct st_layer3_switch_descriptor
+/** GWCA extended RX descriptor. */
+typedef struct st_layer3_switch_rx_descriptor
 {
     /* Little endian. */
 #if ((defined(__GNUC__) && (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)) || (defined(__ARMCC_VERSION) && \
@@ -62,54 +65,26 @@ typedef struct st_layer3_switch_descriptor
     volatile layer3_switch_basic_descriptor_t basic; ///< Basic descriptor fields.
 
     /* Extended descriptor fields. */
-    union
+    /* INFO1 of RX descriptor. */
+    struct st_info1_rx
     {
-        /* INFO1 of RX descriptor. */
-        struct st_info1_rx
-        {
-            volatile uint8_t  fi      : 1;   ///< 0 (1 bit),        FCS in.
-            volatile uint8_t  sec     : 1;   ///< 1 (1 bit),        Secure descriptor.
-            volatile uint8_t  fmt     : 1;   ///< 2 (1 bit),        Descriptor format.
-            volatile uint8_t  txc     : 1;   ///< 3 (1 bit),        TX Time stamp capture.
-            volatile uint8_t  iet     : 1;   ///< 4 (1 bit),        Time stamp insertion request.
-            volatile uint8_t  crt     : 1;   ///< 5 (1 bit),        Residence time calculation request.
-            volatile uint8_t  tn      : 1;   ///< 6 (1 bit),        Timer utilized for capture/insertion.
-            volatile          uint8_t : 1;   ///< 7 (1 bit),        Reserved.
-            volatile uint8_t  tsun;          ///< 8..15 (8 bits),   Time stamp unique number.
-            volatile uint8_t  saef;          ///< 16..23 (8 bits),  Source agent error flags.
-            volatile uint8_t  rn;            ///< 24..31 (8 bits),  Routing number.
-            volatile          uint32_t :  3; ///< 32..34 (3 bits),  Reserved.
-            volatile uint32_t rv       : 1;  ///< 35 (1 bit),       Routing valid.
-            volatile uint32_t spn      : 3;  ///< 36..38 (3 bits),  Source port number.
-            volatile          uint32_t : 1;  ///< 39 (1 bit),       Reserved.
-            volatile uint32_t fesf     : 24; ///< 40..63 (24 bits), Forwarding engine status flags.
-        } info1_rx;
-
-        /* INFO1 of TX descriptor. */
-        struct st_info1_tx
-        {
-            volatile uint8_t fi      : 1; ///< 0 (1 bit),       FCS in.
-            volatile uint8_t sec     : 1; ///< 1 (1 bit),       Secure descriptor.
-            volatile uint8_t fmt     : 1; ///< 2 (1 bit),       Descriptor format.
-            volatile uint8_t txc     : 1; ///< 3 (1 bit),       TX Time stamp capture.
-            volatile uint8_t iet     : 1; ///< 4 (1 bit),       Time stamp insertion request.
-            volatile uint8_t crt     : 1; ///< 5 (1 bit),       Residence time calculation request.
-            volatile uint8_t tn      : 1; ///< 6 (1 bit),       Timer utilized for capture/insertion.
-            volatile         uint8_t : 1; ///< 7 (1 bit),       Reserved.
-            volatile uint8_t tsun;        ///< 8..15 (8 bits),  Time stamp unique number.
-            volatile uint8_t rn;          ///< 16..23 (8 bits), Routing number.
-            volatile         uint8_t : 3; ///< 24..26 (3 bits), Reserved.
-            volatile uint8_t rv      : 1; ///< 27 (1 bit),      Routing valid.
-            volatile uint8_t ipv     : 3; ///< 28..30 (3 bits), Internal priority value.
-            volatile uint8_t fw      : 1; ///< 31 (1 bit),      FCS contained in frame is wrong.
-            volatile uint8_t csd0    : 7; ///< 32..38 (7 bits), CPU sub destination for GWCA0.
-            volatile         uint8_t : 1; ///< 39 (1 bit),      Reserved.
-            volatile uint8_t reserved1;   ///< 40..47 (8 bits), Reserved.
-            volatile uint8_t dv      : 7; ///< 48..54 (7 bits), Destination vector.
-            volatile         uint8_t : 1; ///< 55 (1 bit),      Reserved.
-            volatile uint8_t reserved2;   ///< 56..63 (8 bits), Reserved.
-        } info1_tx;
-    };
+        volatile uint8_t  fi      : 1;   ///< 0 (1 bit),        FCS in.
+        volatile uint8_t  sec     : 1;   ///< 1 (1 bit),        Secure descriptor.
+        volatile uint8_t  fmt     : 1;   ///< 2 (1 bit),        Descriptor format.
+        volatile uint8_t  txc     : 1;   ///< 3 (1 bit),        TX Time stamp capture.
+        volatile uint8_t  iet     : 1;   ///< 4 (1 bit),        Time stamp insertion request.
+        volatile uint8_t  crt     : 1;   ///< 5 (1 bit),        Residence time calculation request.
+        volatile uint8_t  tn      : 1;   ///< 6 (1 bit),        Timer utilized for capture/insertion.
+        volatile          uint8_t : 1;   ///< 7 (1 bit),        Reserved.
+        volatile uint8_t  tsun;          ///< 8..15 (8 bits),   Time stamp unique number.
+        volatile uint8_t  saef;          ///< 16..23 (8 bits),  Source agent error flags.
+        volatile uint8_t  rn;            ///< 24..31 (8 bits),  Routing number.
+        volatile          uint32_t :  3; ///< 32..34 (3 bits),  Reserved.
+        volatile uint32_t rv       : 1;  ///< 35 (1 bit),       Routing valid.
+        volatile uint32_t spn      : 3;  ///< 36..38 (3 bits),  Source port number.
+        volatile          uint32_t : 1;  ///< 39 (1 bit),       Reserved.
+        volatile uint32_t fesf     : 24; ///< 40..63 (24 bits), Forwarding engine status flags.
+    } info1_rx;
 
  #if LAYER3_SWITCH_CFG_GPTP_ENABLE
 
@@ -140,7 +115,43 @@ typedef struct st_layer3_switch_descriptor
     };
  #endif
 #endif
-} layer3_switch_descriptor_t;
+} layer3_switch_rx_descriptor_t;
+
+/** GWCA extended TX descriptor. */
+typedef struct st_layer3_switch_tx_descriptor
+{
+    /* Little endian. */
+#if ((defined(__GNUC__) && (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)) || (defined(__ARMCC_VERSION) && \
+    !defined(__ARM_BIG_ENDIAN)) || (defined(__ICCARM__) && (__LITTLE_ENDIAN__)))
+
+    volatile layer3_switch_basic_descriptor_t basic; ///< Basic descriptor fields.
+
+    /* INFO1 of TX descriptor. */
+    struct st_info1_tx
+    {
+        volatile uint8_t fi      : 1;  ///< 0 (1 bit),       FCS in.
+        volatile uint8_t sec     : 1;  ///< 1 (1 bit),       Secure descriptor.
+        volatile uint8_t fmt     : 1;  ///< 2 (1 bit),       Descriptor format.
+        volatile uint8_t txc     : 1;  ///< 3 (1 bit),       TX Time stamp capture.
+        volatile uint8_t iet     : 1;  ///< 4 (1 bit),       Time stamp insertion request.
+        volatile uint8_t crt     : 1;  ///< 5 (1 bit),       Residence time calculation request.
+        volatile uint8_t tn      : 1;  ///< 6 (1 bit),       Timer utilized for capture/insertion.
+        volatile         uint8_t : 1;  ///< 7 (1 bit),       Reserved.
+        volatile uint8_t tsun;         ///< 8..15 (8 bits),  Time stamp unique number.
+        volatile uint8_t rn;           ///< 16..23 (8 bits), Routing number.
+        volatile         uint8_t : 3;  ///< 24..26 (3 bits), Reserved.
+        volatile uint8_t rv      : 1;  ///< 27 (1 bit),      Routing valid.
+        volatile uint8_t ipv     : 3;  ///< 28..30 (3 bits), Internal priority value.
+        volatile uint8_t fw      : 1;  ///< 31 (1 bit),      FCS contained in frame is wrong.
+        volatile uint8_t csd0    : 7;  ///< 32..38 (7 bits), CPU sub destination for GWCA0.
+        volatile         uint8_t : 1;  ///< 39 (1 bit),      Reserved.
+        volatile uint8_t reserved1;    ///< 40..47 (8 bits), Reserved.
+        volatile uint8_t dv      : 7;  ///< 48..54 (7 bits), Destination vector.
+        volatile         uint8_t : 1;  ///< 55 (1 bit),      Reserved.
+        volatile uint8_t reserved2;    ///< 56..63 (8 bits), Reserved.
+    } info1_tx;
+#endif
+} layer3_switch_tx_descriptor_t;
 
 /**
  * GWCA TS reception process descriptor.
@@ -267,6 +278,14 @@ typedef enum e_layer3_switch_magic_packet_detection
     LAYER3_SWITCH_MAGIC_PACKET_DETECTION_ENABLE  = 1U, ///< Enable magic packet detection.
     LAYER3_SWITCH_MAGIC_PACKET_DETECTION_DISABLE = 0U, ///< Disable magic packet detection.
 } layer3_switch_magic_packet_detection_t;
+
+/** MAC addresses used to search the MAC table for forwarding. */
+typedef enum e_layer3_switch_mac_address_search
+{
+    LAYER3_SWITCH_MAC_ADDRESS_SEARCH_DESTINATION            = 1U, ///< Use the destination MAC address only.
+    LAYER3_SWITCH_MAC_ADDRESS_SEARCH_SOURCE                 = 2U, ///< Use the source MAC address only.
+    LAYER3_SWITCH_MAC_ADDRESS_SEARCH_SOURCE_AND_DESTINATION = 3U, ///< Use both destination and source MAC addresses.
+} layer3_switch_mac_address_search_t;
 
 /** VLAN detection mode. */
 typedef enum e_layer3_switch_vlan_mode
@@ -529,7 +548,7 @@ typedef struct st_layer3_switch_descriptor_queue_cfg
     layer3_switch_ts_reception_process_descriptor_t * p_ts_descriptor_array; ///< TS descriptor array that use to create queue.
     layer3_switch_rx_timestamp_storage_t              rx_timestamp_storage;  ///< Configure RX timestamp storage.
     uint32_t array_length;                                                   ///< Length of descriptor array. This length includes terminate descriptor at the end.
-    uint32_t ports;                                                          ///< Bitmap of ports that use this queue.
+    uint32_t ports;                                                          ///< Bitmap of ports that use this queue. For an RX queue, the frames received on these ports are forwarded to the queue by port-based forwarding when the queue is started. Give a port to only one RX queue.
 } layer3_switch_descriptor_queue_cfg_t;
 
 /** Configuration of Credit Based Shaper. */
@@ -543,7 +562,7 @@ typedef struct st_layer3_switch_cbs_cfg
 typedef struct st_layer3_switch_port_cfg
 {
     uint8_t                 * p_mac_address;                    ///< Pointer to MAC address.
-    bool                      forwarding_to_cpu_enable;         ///< Enable or disable reception on CPU.
+    bool                      forwarding_to_cpu_enable;         ///< Enable or disable reception on CPU. When it is set by layer3_switch_extended_cfg_t::p_port_cfg_list, it is applied when an RX descriptor queue that has this port in layer3_switch_descriptor_queue_cfg_t::ports is started. When it is set by R_LAYER3_SWITCH_ConfigurePort, it is applied immediately.
     layer3_switch_cbs_cfg_t * p_cbs_cfg;                        ///< Pointer to CBS configuration.
     void (* p_callback)(ether_switch_callback_args_t * p_args); ///< Callback provided when an ISR occurs.
     ether_switch_callback_args_t * p_callback_memory;           ///< Pointer to optional callback argument memory
@@ -685,24 +704,25 @@ typedef struct st_layer3_switch_table_entry
 typedef struct st_layer3_switch_forwarding_port_cfg
 {
     /* MAC table configuration. */
-    bool mac_table_enable;                               ///< Enable MAC table and forwarding feature.
-    bool mac_reject_unknown;                             ///< Reject frame with unknown MAC address.
-    bool mac_hardware_learning_enable;                   ///< Enable hardware learning and migration.
+    bool mac_table_enable;                                 ///< Enable MAC table and forwarding feature.
+    layer3_switch_mac_address_search_t mac_address_search; ///< Select which MAC address or addresses are used to search the MAC table for forwarding.
+    bool mac_reject_unknown;                               ///< Reject frame with unknown MAC address.
+    bool mac_hardware_learning_enable;                     ///< Enable hardware learning and migration.
 
     /* VLAN table configuration. */
-    bool vlan_table_enable;                              ///< Enable VLAN table and forwarding feature.
-    bool vlan_reject_unknown;                            ///< Reject frame with unknown VLAN ID.
-    layer3_switch_vlan_ingress_mode_t vlan_ingress_mode; ///< Select Tag-based VLAN or Port-based VLAN for incoming frame.
-    layer3_switch_vlan_egress_mode_t  vlan_egress_mode;  ///< Tagging/untagging mode for outgoing frame.
-    layer3_switch_frame_vlan_tag_t    vlan_s_tag;        ///< S-TAG of this port. When egress mode is hardware SC-TAG, add this to outgoing frame.
-    layer3_switch_frame_vlan_tag_t    vlan_c_tag;        ///< C-TAG of this port. When egress mode is hardware C-TAG, add this to outgoing frame.
+    bool vlan_table_enable;                                ///< Enable VLAN table and forwarding feature.
+    bool vlan_reject_unknown;                              ///< Reject frame with unknown VLAN ID.
+    layer3_switch_vlan_ingress_mode_t vlan_ingress_mode;   ///< Select Tag-based VLAN or Port-based VLAN for incoming frame.
+    layer3_switch_vlan_egress_mode_t  vlan_egress_mode;    ///< Tagging/untagging mode for outgoing frame.
+    layer3_switch_frame_vlan_tag_t    vlan_s_tag;          ///< S-TAG of this port. When egress mode is hardware SC-TAG, add this to outgoing frame.
+    layer3_switch_frame_vlan_tag_t    vlan_c_tag;          ///< C-TAG of this port. When egress mode is hardware C-TAG, add this to outgoing frame.
 
     /* Layer3 table configuration. */
-    bool layer3_table_enable;                            ///< Enable Layer3 table and forwarding feature.
-    bool layer3_reject_unknown;                          ///< Reject frame that not found in Layer3 table.
-    bool layer3_ipv4_filter_enable;                      ///< Enable IPv4 stream filter.
-    bool layer3_ipv6_filter_enable;                      ///< Enable IPv6 stream filter.
-    bool layer3_l2_filter_enable;                        ///< Enable L2 stream filter.
+    bool layer3_table_enable;                              ///< Enable Layer3 table and forwarding feature.
+    bool layer3_reject_unknown;                            ///< Reject frame that not found in Layer3 table.
+    bool layer3_ipv4_filter_enable;                        ///< Enable IPv4 stream filter.
+    bool layer3_ipv6_filter_enable;                        ///< Enable IPv6 stream filter.
+    bool layer3_l2_filter_enable;                          ///< Enable L2 stream filter.
 } layer3_switch_forwarding_port_cfg_t;
 
 /** Forwarding table containing MAC/VLAN/Layer3 forwarding entries. */
@@ -735,24 +755,32 @@ typedef struct st_layer3_switch_table_cfg
     layer3_switch_frer_cfg_t             frer_cfg;                                         ///< Configuration of FRER feature.
 } layer3_switch_table_cfg_t;
 
+typedef struct st_layer3_switch_timestamp
+{
+    uint16_t sec_upper;                ///< Timestamp second (Upper 16 bit).
+    uint32_t sec_lower;                ///< Timestamp second (Lower 32 bit).
+    uint32_t ns;                       ///< Timestamp nanosecond.
+} layer3_switch_timestamp_t;
+
 /** ESWM extension configures each Ethernet port and forwarding feature. */
 typedef struct st_layer3_switch_extended_cfg
 {
     ether_phy_instance_t const * p_ether_phy_instances[BSP_FEATURE_ETHER_NUM_CHANNELS];                             ///< List of pointers to ETHER_PHY instance.
     gptp_instance_t const      * p_gptp_instance;                                                                   ///< Pointer to a gPTP instance.
-    uint32_t  fowarding_target_port_masks[BSP_FEATURE_ETHER_NUM_CHANNELS + 1];                                      ///< List of ports to which incoming frames are forwarded.
+    uint32_t  forwarding_target_port_masks[BSP_FEATURE_ETHER_NUM_CHANNELS + 1];                                     ///< List of ports to which incoming frames are forwarded. The CPU(Port2) bit of a port is overridden by layer3_switch_port_cfg_t::forwarding_to_cpu_enable when p_port_cfg_list has a configuration for the port.
     uint8_t * p_mac_addresses[BSP_FEATURE_ETHER_NUM_CHANNELS];                                                      // [DEPRECATED] MAC address of each port.
     uint32_t  ipv_queue_depth_list[BSP_FEATURE_ETHER_NUM_CHANNELS][BSP_FEATURE_ESWM_ETHA_IPV_QUEUE_NUM];            ///< List of IPV queue depth for each port.
     uint32_t  ipv_queue_preemptable_bitmask[BSP_FEATURE_ETHER_NUM_CHANNELS];                                        ///< Bitmask of IPV queues that contain preemptable frames.
     layer3_switch_preemptable_frame_fragment_size_t frame_preemption_fragment_size[BSP_FEATURE_ETHER_NUM_CHANNELS]; ///< Minimum fragment size of preemptable frame.
     layer3_switch_l3_filter_t * l3_filter_list;                                                                     ///< Filter list of layer3 routing.
     uint32_t l3_filter_list_length;                                                                                 ///< Length of Layer3 filter list.
-    layer3_switch_port_cfg_t * p_port_cfg_list[BSP_FEATURE_ETHER_NUM_CHANNELS];                                     ///< Configuration for each port.
+    layer3_switch_port_cfg_t * p_port_cfg_list[BSP_FEATURE_ETHER_NUM_CHANNELS];                                     ///< Configuration for each port. It is applied in R_LAYER3_SWITCH_Open (callback, MAC address and CBS). Reception on CPU is enabled when an RX descriptor queue that has the port in layer3_switch_descriptor_queue_cfg_t::ports is started. A port can be set to NULL.
     IRQn_Type etha_error_irq_port_0;                                                                                ///< ETHA error interrupt number for port 0.
     IRQn_Type etha_error_irq_port_1;                                                                                ///< ETHA error interrupt number for port 1.
     uint8_t   etha_error_ipl_port_0;                                                                                ///< ETHA error interrupt priority for port 0.
     uint8_t   etha_error_ipl_port_1;                                                                                ///< ETHA error interrupt priority for port 1.
     uint8_t   gptp_timer_numbers[BSP_FEATURE_ESWM_GPTP_TIMER_NUM];                                                  ///< List of timer numbers for transmission/reception timestamp.
+    layer3_switch_descriptor_queue_cfg_t * p_ts_descriptor_arrays[BSP_FEATURE_ESWM_TS_DESCRIPTOR_QUEUE_MAX_NUM];    ///< List of TS descriptor queue settings
 } layer3_switch_extended_cfg_t;
 
 /** LAYER3_SWITCH control block. DO NOT INITIALIZE. Initialization occurs when @ref ether_switch_api_t::open is called. */
@@ -766,6 +794,7 @@ typedef struct st_layer3_switch_instance_ctrl
     layer3_switch_basic_descriptor_t        p_descriptor_queue_list[LAYER3_SWITCH_CFG_AVAILABLE_QUEUE_NUM];        ///< Descriptor queue lists used by hardware.
     layer3_switch_descriptor_queue_status_t p_queues_status[LAYER3_SWITCH_CFG_AVAILABLE_QUEUE_NUM];                ///< Status of each descriptor queues.
     layer3_switch_port_cfg_t                p_port_cfg_list[BSP_FEATURE_ETHER_NUM_CHANNELS];                       ///< Configuration for each port.
+    bool cpu_forwarding_enable[BSP_FEATURE_ETHER_NUM_CHANNELS];                                                    ///< Reception on CPU(Port2) of each port. It is set in R_LAYER3_SWITCH_Open and applied when an RX descriptor queue that has the port in layer3_switch_descriptor_queue_cfg_t::ports is started.
 
     /* Forwarding features. */
     layer3_switch_table_status_t table_status;                                                                     ///< Forwarding table is initialized or not.
@@ -789,6 +818,8 @@ typedef struct st_layer3_switch_instance_ctrl
 
     /* Frame preemption features. */
     bool frame_preemption_available[BSP_FEATURE_ETHER_NUM_CHANNELS];                                               ///< Status of the frame preemption verification.
+
+    ether_switch_link_status_bitmaps_t link_status_bitmaps;                                                        ///< Current Link status.
 
     void (* p_callback)(ether_switch_callback_args_t * p_args);                                                    ///< Callback provided when an ISR occurs.
     ether_switch_callback_args_t * p_callback_memory;                                                              ///< Pointer to optional callback argument memory
@@ -819,6 +850,12 @@ typedef struct st_layer3_switch_tas_cfg
     uint32_t cycle_time;                           ///< TAS cycle time [nsec].
     layer3_switch_tas_gate_cfg_t gate_cfg_list[8]; ///< List of TAS gate configurations.
 } layer3_switch_tas_cfg_t;
+
+/** Target port bitmaps. */
+typedef struct st_layer3_switch_target_port_bitmaps
+{
+    uint32_t ports[((BSP_FEATURE_ETHER_NUM_CHANNELS - 1) / 32) + 1]; ///< List of target ports bitmap.
+} layer3_switch_target_port_bitmaps_t;
 
 /**********************************************************************************************************************
  * Exported global variables
@@ -876,6 +913,15 @@ fsp_err_t R_LAYER3_SWITCH_EnableTAS(ether_switch_ctrl_t * const p_ctrl, uint8_t 
 
 fsp_err_t R_LAYER3_SWITCH_PsfpClearErrorStatus(ether_switch_ctrl_t * const               p_ctrl,
                                                layer3_switch_psfp_error_status_bitmask_t bitmasks);
+
+fsp_err_t R_LAYER3_SWITCH_LinkStatusCheck(ether_switch_ctrl_t * const           p_ctrl,
+                                          layer3_switch_target_port_bitmaps_t * p_port_bitmaps,
+                                          ether_switch_link_status_bitmaps_t  * p_link_status_bitmaps);
+
+fsp_err_t R_LAYER3_SWITCH_GetTxTimestamp(ether_switch_ctrl_t * const p_ctrl,
+                                         uint32_t                    descriptor_index,
+                                         uint32_t                    tx_timestamp_seq_num,
+                                         layer3_switch_timestamp_t * p_timestamp);
 
 /*******************************************************************************************************************//**
  * @} (end addtogroup LAYER3_SWITCH)

@@ -100,6 +100,7 @@ extern const timer_cfg_t g_timer6_cfg;
 #ifndef NULL
 void NULL(timer_callback_args_t * p_args);
 #endif
+/* Actual Sampling Frequency: 16000 Hz */
 #define PDM2_CALCULATED_SINCRNG_VALUE (5)
 #define PDM2_CALCULATED_SINCDEC_VALUE (124)
 #define PDM2_FILTER_SETTLING_TIME_US  (1662)

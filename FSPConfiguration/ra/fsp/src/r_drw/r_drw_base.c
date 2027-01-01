@@ -5,7 +5,6 @@
 */
 
 /**********************************************************************************************************************
- * File Name    : r_drw_base.c
  * Description  : This file defines the D/AVE D1 low-level driver basic functions.
  **********************************************************************************************************************/
 
@@ -40,7 +39,7 @@ static d1_device_flex device_d2d = {0};
  **********************************************************************************************************************/
 
 /*******************************************************************************************************************//**
- * @internal
+ * @cond INC_INTERNAL_DOC_SEC
  * @addtogroup DRW_PRV Internal DRW Documentation
  * @ingroup RENESAS_INTERNAL
  * @{
@@ -127,8 +126,8 @@ void d1_setregister (d1_device * handle, d1_int_t deviceid, d1_int_t index, d1_l
             {
                 /* Set DLISTSTART to the address of the first display list and set pp_dlist_indirect_start to the next dlist ptr */
                 uint32_t * p_dlist = (uint32_t *) value;
-                R_DRW->DLISTSTART = *p_dlist;
                 handle_flex->pp_dlist_indirect_start = p_dlist + 1U;
+                R_DRW->DLISTSTART = *p_dlist;
             }
             else
 #endif
@@ -189,6 +188,7 @@ d1_long_t d1_getregister (d1_device * handle, d1_int_t deviceid, d1_int_t index)
     }
     else
     {
+        /* Do nothing. */
     }
 #endif
 
@@ -222,6 +222,7 @@ d1_int_t d1_devicesupported (d1_device * handle, d1_int_t deviceid)
     }
     else
     {
+        /* Do nothing. */
     }
 #endif
 
@@ -229,5 +230,6 @@ d1_int_t d1_devicesupported (d1_device * handle, d1_int_t deviceid)
 }
 
 /*******************************************************************************************************************//**
- * @}
+ * @} (end addtogroup DRW_PRV)
+ * @endcond (end cond INC_INTERNAL_DOC_SEC)
  **********************************************************************************************************************/
