@@ -21,21 +21,21 @@ Currently integrated examples:
 
 ## FSP Configuration
 
-This project is based on **Renesas FSP (Flexible Software Package) 6.4.0** and **RT-Thread Studio** for hardware abstraction layer configuration and code generation. It works out of the box without reconfiguration, but follow the workflow below to modify peripheral pins or add new FSP Stacks.
+This project is based on **Renesas FSP (Flexible Software Package) 6.7.0** and **RT-Thread Studio** for hardware abstraction layer configuration and code generation. It works out of the box without reconfiguration, but follow the workflow below to modify peripheral pins or add new FSP Stacks.
 
 FSP configuration tool download:
 
-- [setup_fsp_v6_4_0_rasc_v2025-12.exe](https://github.com/renesas/fsp/releases/download/v6.4.0/setup_fsp_v6_4_0_rasc_v2025-12.exe)
+- [setup_fsp_v6_7_0_rasc_v2026-10.1.exe](https://github.com/renesas/fsp/releases/download/v6.7.0/setup_fsp_v6_7_0_rasc_v2026-10.1.exe)
 
 ### Version Requirements
 
 | Item | Version | Note |
 |------|---------|------|
-| **FSP version** | 6.4.0 | Pinned by `#FSPVersion#` in `configuration.xml` |
+| **FSP version** | 6.7.0 | Pinned by `#FSPVersion#` in `configuration.xml` |
 | **MCU** | R7KA8P1KFLCAC (RA8P1) | Cortex-M85 + Cortex-M33 dual-core |
 | **IDE** | RT-Thread Studio | Bundled with the FSP configuration plug-in |
 
-> ⚠️ Always use FSP 6.4.0. Other versions may cause regenerated `ra/`, `ra_gen/`, `ra_cfg/` code to be incompatible with the driver layer.
+> ⚠️ Always use FSP 6.7.0. Other versions may cause regenerated `ra/`, `ra_gen/`, `ra_cfg/` code to be incompatible with the driver layer.
 
 ### Project Directory Layout
 
@@ -62,7 +62,7 @@ Titan_Mini_driver_all/
 ### Common Issues
 
 - **`pwm6` / `adc0` not found**: Usually because the corresponding driver framework is not ticked in RT-Thread Settings, or the FSP Stack is not added.
-- **`hal_data.h` errors**: FSP version mismatch. Regenerate with 6.4.0.
+- **`hal_data.h` errors**: FSP version mismatch. Regenerate with 6.7.0.
 - **ETH pin communication abnormal**: Confirm that all ETH pins have their drive strength set to `H` (see the Ethernet section).
 - **Link errors after modifying configuration**: Run `Project → Clean`, then build.
 

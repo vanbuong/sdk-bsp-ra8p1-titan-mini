@@ -55,7 +55,7 @@ Use the [Titan Mini RT-AK template](project/Titan_Mini_RTAK/README.md) to check 
 
 Download the Renesas FSP configuration tool here:
 
-- [setup_fsp_v6_4_0_rasc_v2025-12.exe](https://github.com/renesas/fsp/releases/download/v6.4.0/setup_fsp_v6_4_0_rasc_v2025-12.exe)
+- [setup_fsp_v6_7_0_rasc_v2026-10.1.exe](https://github.com/renesas/fsp/releases/download/v6.7.0/setup_fsp_v6_7_0_rasc_v2026-10.1.exe)
 
 ## RT-Thread Studio Development Steps
 

@@ -128,7 +128,7 @@ RA8 series MCUs (such as RA8P1) integrate high-performance **Ethernet MAC**, sup
 
 ## FSP Configuration
 
->**Note:** This project uses FSP version 6.4.0. Please use FSP 6.4.0 when configuring FSP features.
+>**Note:** This project uses FSP version 6.7.0. Please use FSP 6.7.0 when configuring FSP features.
 
 * Create new r_rmac stack:
 

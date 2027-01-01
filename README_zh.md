@@ -54,7 +54,7 @@ $ sdk-bsp-ra8p1-titan-board-mini
 
 ## FSP 配置工具下载链接
 
-- [setup_fsp_v6_4_0_rasc_v2025-12.exe](https://github.com/renesas/fsp/releases/download/v6.4.0/setup_fsp_v6_4_0_rasc_v2025-12.exe)
+- [setup_fsp_v6_7_0_rasc_v2026-10.1.exe](https://github.com/renesas/fsp/releases/download/v6.7.0/setup_fsp_v6_7_0_rasc_v2026-10.1.exe)
 
 ## **RT-Thread Studio 开发步骤**
 

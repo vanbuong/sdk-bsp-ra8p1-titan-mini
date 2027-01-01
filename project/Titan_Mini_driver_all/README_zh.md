@@ -21,21 +21,21 @@
 
 ## FSP 环境配置
 
-本工程基于 **Renesas FSP (Flexible Software Package) 6.4.0** 和 **RT-Thread Studio** 进行硬件抽象层配置与代码生成。开箱即用无需重新配置，但若需要修改外设引脚或新增 FSP Stack，请遵循以下流程。
+本工程基于 **Renesas FSP (Flexible Software Package) 6.7.0** 和 **RT-Thread Studio** 进行硬件抽象层配置与代码生成。开箱即用无需重新配置，但若需要修改外设引脚或新增 FSP Stack，请遵循以下流程。
 
 FSP 下载链接
 
-- [setup_fsp_v6_4_0_rasc_v2025-12.exe](https://github.com/renesas/fsp/releases/download/v6.4.0/setup_fsp_v6_4_0_rasc_v2025-12.exe)
+- [setup_fsp_v6_7_0_rasc_v2026-10.1.exe](https://github.com/renesas/fsp/releases/download/v6.7.0/setup_fsp_v6_7_0_rasc_v2026-10.1.exe)
 
 ### 版本要求
 
 | 项目 | 版本 | 说明 |
 |------|------|------|
-| **FSP 版本** | 6.4.0 | `configuration.xml` 中 `#FSPVersion#` 已锁定 |
+| **FSP 版本** | 6.7.0 | `configuration.xml` 中 `#FSPVersion#` 已锁定 |
 | **MCU** | R7KA8P1KFLCAC (RA8P1) | Cortex-M85 + Cortex-M33 双核 |
 | **IDE** | RT-Thread Studio | 内置 FSP 配置插件 |
 
-> ⚠️ 请务必使用 FSP 6.4.0。其他版本可能导致 `ra/`、`ra_gen/`、`ra_cfg/` 重新生成代码与驱动层不兼容。
+> ⚠️ 请务必使用 FSP 6.7.0。其他版本可能导致 `ra/`、`ra_gen/`、`ra_cfg/` 重新生成代码与驱动层不兼容。
 
 ### 工程目录结构
 
@@ -62,7 +62,7 @@ Titan_Mini_driver_all/
 ### 常见问题
 
 - **找不到 `pwm6` / `adc0` 等设备**：通常是 RT-Thread Settings 未勾选对应驱动框架，或 FSP Stack 未添加。
-- **`hal_data.h` 报错**：FSP 版本不一致，请用 6.4.0 重新生成。
+- **`hal_data.h` 报错**：FSP 版本不一致，请用 6.7.0 重新生成。
 - **ETH 引脚通信异常**：确认 ETH 所有引脚驱动能力已设为 `H`（参考 Ethernet 章节）。
 - **修改配置后链接错误**：执行 `Project → Clean` 后再编译。
 
