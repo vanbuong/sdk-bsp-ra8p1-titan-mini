@@ -2924,8 +2924,10 @@
         <stack module="module.driver.layer3_switch.1546258303" requires="module.driver.ether.requires.ether_switch_on_layer3_switch">
           <stack module="module.driver.ether_phy_on_rmac_phy.486052278" requires="module.driver.layer3_switch.requires.rmac_phy_1">
             <stack module="module.driver.ether_phy_lsi_on_rmac_phy.245540930" requires="module.driver.ether_phy.requires.phy_lsi0"/>
+            <stack module="module.driver.ether_phy_lsi_on_rmac_phy.2120877078" requires="module.driver.ether_phy.requires.phy_lsi1"/>
           </stack>
           <stack module="module.driver.ether_phy_on_rmac_phy.1212576932" requires="module.driver.layer3_switch.requires.rmac_phy_2">
+            <stack module="module.driver.ether_phy_lsi_on_rmac_phy.245540930" requires="module.driver.ether_phy.requires.phy_lsi0"/>
             <stack module="module.driver.ether_phy_lsi_on_rmac_phy.2120877078" requires="module.driver.ether_phy.requires.phy_lsi1"/>
           </stack>
         </stack>

@@ -703,6 +703,11 @@ const ether_phy_lsi_cfg_t g_rmac_phy_lsi1 =
     .address                = 1,
     .type                   = ETHER_PHY_LSI_TYPE_CUSTOM,
 };
+const ether_phy_lsi_cfg_t g_rmac_phy_lsi0 =
+{
+    .address                = 1,
+    .type                   = ETHER_PHY_LSI_TYPE_CUSTOM,
+};
 rmac_phy_instance_ctrl_t g_rmac_phy1_ctrl;
 #define RA_NOT_DEFINED (1)
 const rmac_phy_extended_cfg_t g_rmac_phy1_extended_cfg =
@@ -714,8 +719,8 @@ const rmac_phy_extended_cfg_t g_rmac_phy1_extended_cfg =
     .mdio_hold_time                    = 0,
     .mdio_capture_time                 = 0,
     .p_phy_lsi_cfg_list = {
-#if (RA_NOT_DEFINED != RA_NOT_DEFINED)
-    	&RA_NOT_DEFINED,
+#if (RA_NOT_DEFINED != g_rmac_phy_lsi0)
+    	&g_rmac_phy_lsi0,
 #else
     	NULL,
 #endif
@@ -770,11 +775,6 @@ const ether_phy_instance_t g_rmac_phy1 =
     .p_cfg         = &g_rmac_phy1_cfg,
     .p_api         = &g_ether_phy_on_rmac_phy
 };
-const ether_phy_lsi_cfg_t g_rmac_phy_lsi0 =
-{
-    .address                = 1,
-    .type                   = ETHER_PHY_LSI_TYPE_CUSTOM,
-};
 rmac_phy_instance_ctrl_t g_rmac_phy0_ctrl;
 #define RA_NOT_DEFINED (1)
 const rmac_phy_extended_cfg_t g_rmac_phy0_extended_cfg =
@@ -791,8 +791,8 @@ const rmac_phy_extended_cfg_t g_rmac_phy0_extended_cfg =
 #else
     	NULL,
 #endif
-#if (RA_NOT_DEFINED != RA_NOT_DEFINED)
-    	&RA_NOT_DEFINED,
+#if (RA_NOT_DEFINED != g_rmac_phy_lsi1)
+    	&g_rmac_phy_lsi1,
 #else
     	NULL,
 #endif
